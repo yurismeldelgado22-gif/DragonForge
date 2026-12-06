@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DragonForge USDT • Crianza & Arena PvP TRC20</title>
+
+  <!-- Google Fonts: Inter, Cinzel & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            darkbg: '#060911',
+            cardbg: '#0D1322',
+            usdt: '#26A17B',
+            accent: '#00F5D4',
+            gold: '#FCD535',
+            epic: '#A855F7',
+            mythic: '#F43F5E'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #060911;
+      color: #F1F5F9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .glass-panel {
+      background: rgba(13, 19, 34, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .neon-border-gold {
+      border: 1px solid rgba(252, 213, 53, 0.55);
+      box-shadow: 0 0 24px rgba(252, 213, 53, 0.14);
+    }
+
+    /* Multi-jointed dragon animations for lifelike expression & movement */
+    @keyframes dragonBodyBreath {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.025); }
+    }
+
+    @keyframes dragonNeckSway {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-3.5deg) translateX(-1.5px); }
+      70% { transform: rotate(3deg) translateX(1.5px); }
+    }
+
+    @keyframes dragonJawSnarl {
+      0%, 100% { transform: rotate(0deg); }
+      45% { transform: rotate(5.5deg); }
+      75% { transform: rotate(-1.5deg); }
+    }
+
+    @keyframes wingFlapLeft {
+      0%, 100% { transform: rotate(0deg) scaleX(1); }
+      45% { transform: rotate(-17deg) scaleX(0.86); }
+      75% { transform: rotate(5deg) scaleX(1.05); }
+    }
+
+    @keyframes wingFlapRight {
+      0%, 100% { transform: rotate(0deg) scaleX(1); }
+      45% { transform: rotate(17deg) scaleX(0.86); }
+      75% { transform: rotate(-5deg) scaleX(1.05); }
+    }
+
+    @keyframes tailWhip {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(6.5deg); }
+    }
+
+    @keyframes eggWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.03); }
+      75% { transform: rotate(6deg) scale(1.03); }
+    }
+
+    @keyframes roarPulse {
+      0% { transform: scale(1); filter: brightness(1); }
+      25% { transform: scale(1.22) rotate(-3deg); filter: brightness(1.6); }
+      55% { transform: scale(1.14) rotate(3deg); filter: brightness(1.35); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    @keyframes arenaLungeRight {
+      0% { transform: translateX(0); }
+      45% { transform: translateX(52px) scale(1.12); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes arenaLungeLeft {
+      0% { transform: scaleX(-1) translateX(0); }
+      45% { transform: scaleX(-1) translateX(52px) scale(1.12); }
+      100% { transform: scaleX(-1) translateX(0); }
+    }
+
+    @keyframes hitFlash {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(2.5) saturate(2.1); }
+    }
+
+    @keyframes dmgFloatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-38px) scale(1.2); }
+    }
+
+    .dragon-anim-idle {
+      animation: dragonBodyBreath 3s ease-in-out infinite;
+    }
+
+    .dragon-neck-group {
+      transform-origin: 60px 58px;
+      animation: dragonNeckSway 3.4s ease-in-out infinite;
+    }
+
+    .dragon-jaw-group {
+      transform-origin: 58px 42px;
+      animation: dragonJawSnarl 2.6s ease-in-out infinite;
+    }
+
+    .dragon-wing-l {
+      transform-origin: 56px 54px;
+      animation: wingFlapLeft 2s ease-in-out infinite;
+    }
+
+    .dragon-wing-r {
+      transform-origin: 64px 54px;
+      animation: wingFlapRight 2s ease-in-out infinite;
+    }
+
+    .dragon-tail-group {
+      transform-origin: 52px 86px;
+      animation: tailWhip 2.5s ease-in-out infinite;
+    }
+
+    .egg-anim {
+      animation: eggWobble 2.2s ease-in-out infinite;
+    }
+
+    .roar-active {
+      animation: roarPulse 0.65s ease-out;
+    }
+
+    .lunge-player {
+      animation: arenaLungeRight 0.45s ease-in-out;
+    }
+
+    .lunge-enemy {
+      animation: arenaLungeLeft 0.45s ease-in-out;
+    }
+
+    .hit-flash {
+      animation: hitFlash 0.35s ease-out;
+    }
+
+    .dmg-popup {
+      animation: dmgFloatUp 0.95s ease-out forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060911;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-darkbg text-slate-100 selection:bg-accent selection:text-darkbg">
+
+  <!-- =========================================================================
+       1. OPENING CINEMATIC SCREEN (FIERCE DRAGON BATTLE WITH REALISTIC FIRE)
+       ========================================================================= -->
+  <div id="intro-screen" class="fixed inset-0 z-50 flex flex-col justify-between bg-darkbg overflow-hidden">
+    <canvas id="intro-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+    <div class="absolute inset-0 bg-gradient-to-t from-darkbg via-darkbg/40 to-darkbg/70 pointer-events-none"></div>
+
+    <div class="relative z-10 flex items-center justify-between px-4 sm:px-8 pt-5">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-darkbg/80 border border-sky-500/40 text-xs font-semibold text-sky-300 backdrop-blur-md">
+        <span>✈️</span>
+        <span id="intro-tg-badge">Telegram Web3 RPG</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="cloud-status-badge" class="px-2.5 py-1.5 rounded-full bg-darkbg/80 border border-slate-700 text-[10px] font-mono text-slate-300 backdrop-blur-md">
+          ☁️ Firestore Sync
+        </span>
+        <div class="px-3 py-1.5 rounded-full bg-darkbg/80 border border-usdt/40 text-[11px] font-mono font-bold text-usdt backdrop-blur-md">
+          <span data-i18n="net_badge">RED: USDT TRC20</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative z-10 max-w-lg w-full mx-auto px-5 pb-8 sm:pb-12 text-center flex flex-col items-center">
+      <div class="flex items-center gap-2 mb-3">
+        <span data-i18n="hero_pill" class="px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold text-[10px] font-extrabold uppercase tracking-[0.22em]">
+          Crianza • Genética • Arena PvP
+        </span>
+        <div class="flex items-center bg-darkbg/90 border border-slate-700 rounded-full p-0.5 text-[10px] font-bold">
+          <button type="button" onclick="setLanguage('es')" id="intro-lang-es" class="px-2.5 py-0.5 rounded-full transition cursor-pointer">ES</button>
+          <button type="button" onclick="setLanguage('en')" id="intro-lang-en" class="px-2.5 py-0.5 rounded-full transition cursor-pointer">EN</button>
+        </div>
+      </div>
+
+      <h1 class="font-display text-4xl sm:text-5xl font-black tracking-wider bg-gradient-to-r from-white via-accent to-gold bg-clip-text text-transparent drop-shadow-lg">
+        DRAGONFORGE
+      </h1>
+      <p id="intro-subtitle" class="text-xs sm:text-sm text-slate-300 mt-2.5 leading-relaxed max-w-md">
+        Cría más de <strong class="text-white">360 especies evolutivas</strong> en 6 ramas, genera rendimiento pasivo en <strong class="text-usdt">USDT cada hora</strong> y domina la Arena PvP.
+      </p>
+
+      <div id="tg-user-box" class="w-full mt-5 p-4 rounded-2xl glass-panel border border-slate-700/80 text-left"></div>
+
+      <button id="enter-kingdom-btn" onclick="handleEnterKingdom()"
+        class="mt-4 w-full py-4 rounded-2xl bg-gradient-to-r from-usdt via-accent to-emerald-400 text-darkbg font-black text-sm sm:text-base uppercase tracking-widest shadow-[0_0_30px_rgba(0,245,212,0.4)] hover:scale-[1.01] active:scale-[0.98] transition cursor-pointer">
+        ⚔️ ENTRAR AL REINO
+      </button>
+
+      <div id="browser-dev-bar" class="hidden mt-3 flex items-center justify-center gap-3 text-[11px] text-slate-400">
+        <span id="dev-mode-label">Modo Navegador:</span>
+        <button type="button" onclick="setFixedTelegramUser('Yuri90909090')" id="dev-admin-btn" class="text-gold hover:underline font-bold cursor-pointer">
+          👑 Vincular Admin (@Yuri90909090)
+        </button>
+        <span>•</span>
+        <button type="button" onclick="resetFixedUserPrompt()" id="dev-change-btn" class="text-sky-400 hover:underline cursor-pointer">
+          Cambiar @Telegram
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MAIN APP SHELL (TOP-RIGHT SETTINGS BUTTON, NO TOP-RIGHT WALLET WIDGET)
+       ========================================================================= -->
+  <div id="app-shell" class="hidden flex-col min-h-screen pb-24 md:pb-8">
+
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/90 px-3 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2.5">
+
+        <!-- Left: Brand, Telegram User Identity & Live USDT Rate -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-usdt to-accent flex items-center justify-center text-darkbg font-black shadow-md shadow-accent/20 shrink-0">
+            🐉
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-bold text-sm sm:text-base tracking-wide text-white">DRAGONFORGE</span>
+              <span id="admin-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded bg-gold/20 text-gold border border-gold/40">ADMIN</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold truncate">
+              <span class="flex items-center gap-1 text-sky-400 truncate">
+                <span>✈️</span>
+                <span id="header-username" class="truncate">@telegram_user</span>
+              </span>
+              <span class="text-slate-600">•</span>
+              <span class="font-mono font-extrabold text-white"><span id="header-balance">0.0000</span> <span class="text-usdt">USDT</span></span>
+              <span class="hidden sm:inline font-mono text-accent text-[10px]">(+<span id="header-hourly-rate">0.0000</span>/h)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Sleek Integrated Settings (Ajustes) Button -->
+        <button onclick="openSettingsModal()" id="header-settings-btn"
+          class="flex items-center gap-2 bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 hover:border-accent/60 rounded-2xl px-3.5 py-2 text-slate-200 transition cursor-pointer shadow-sm shrink-0">
+          <span class="text-base leading-none">⚙️</span>
+          <div class="text-left">
+            <div id="header-settings-label" class="text-xs font-bold text-white leading-none">Ajustes</div>
+            <div class="text-[9px] font-mono text-accent font-semibold mt-0.5 uppercase">
+              <span id="header-lang-code">ES</span> • <span id="header-sound-badge">ON</span>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Mobile status strip -->
+      <div class="sm:hidden flex items-center justify-between mt-2 pt-2 border-t border-slate-800/60 text-[11px]">
+        <span class="text-slate-400 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-usdt"></span>
+          <span id="mobile-net-text">Red: <strong class="text-usdt">USDT TRC20</strong> • Tiempo Real</span>
+        </span>
+        <span class="font-mono text-accent font-bold">+<span id="mobile-hourly-rate">0.0000</span>/h</span>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation -->
+    <nav id="desktop-nav" class="hidden md:flex max-w-7xl w-full mx-auto px-6 pt-4 gap-2 overflow-x-auto"></nav>
+
+    <!-- Main Dynamic Content -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5"></main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-panel border-t border-slate-800/90 px-2 py-2 flex items-center justify-around"></nav>
+  </div>
+
+  <!-- =========================================================================
+       3. UNIVERSAL MODAL & TOASTS
+       ========================================================================= -->
+  <div id="modal-overlay" onclick="if(event.target===this) closeModal()"
+       class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div id="modal-content" class="glass-panel border border-slate-700 rounded-3xl max-w-xl w-full p-5 sm:p-6 max-h-[88vh] overflow-y-auto shadow-2xl"></div>
+  </div>
+
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- =========================================================================
+       4. FIREBASE SDK v13.4.0 + FIRESTORE REAL-TIME SYNC (PROJECT: dragon-4138e)
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCnRgFiVerx5HVV8DzVOCxbDGcoeNxSBA",
+      authDomain: "dragon-4138e.firebaseapp.com",
+      projectId: "dragon-4138e",
+      storageBucket: "dragon-4138e.firebasestorage.app",
+      messagingSenderId: "244870729966",
+      appId: "1:244870729966:web:89855715dcb7798e26a3ff",
+      measurementId: "G-V92W9H7877"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try {
+      getAnalytics(app);
+    } catch (e) {}
+    const firestoreDb = getFirestore(app);
+
+    let unsubAdminDeposits = null;
+    let unsubAdminWithdrawals = null;
+    let unsubUserDoc = null;
+    let unsubBattleRoom = null;
+
+    let cachedDeposits = [];
+    let cachedWithdrawals = [];
+
+    function mergeAndRefreshAdminRequests() {
+      const combined = [...cachedDeposits, ...cachedWithdrawals];
+      combined.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      window.DB.adminRequests = combined;
+      window.saveDB(window.DB);
+      window.updateHeaderUI();
+      if (window.activeTab === 'admin' || window.activeTab === 'wallet') {
+        window.renderCurrentTab();
+      }
+    }
+
+    function setCloudStatusBadge(text, isOnline) {
+      const badge = document.getElementById('cloud-status-badge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = isOnline
+        ? "px-2.5 py-1.5 rounded-full bg-emerald-950/90 border border-usdt/50 text-[10px] font-mono text-usdt backdrop-blur-md"
+        : "px-2.5 py-1.5 rounded-full bg-darkbg/80 border border-slate-700 text-[10px] font-mono text-slate-400 backdrop-blur-md";
+    }
+
+    async function syncUserToCloud(user) {
+      if (!user || !user.username) return;
+      try {
+        const key = user.username.toLowerCase();
+        await setDoc(doc(firestoreDb, "users", key), {
+          username: user.username,
+          balance: Number(user.balance || 0),
+          lastYieldTimestamp: Number(user.lastYieldTimestamp || Date.now()),
+          dragons: user.dragons || [],
+          ownedAbilities: user.ownedAbilities || [],
+          notifications: (user.notifications || []).slice(0, 60),
+          updatedAt: Date.now()
+        }, { merge: true });
+        setCloudStatusBadge("☁️ Firestore Live", true);
+      } catch (err) {
+        setCloudStatusBadge("☁️ Local Cache", false);
+      }
+    }
+
+    async function hydrateUserFromCloud(username) {
+      if (!username) return;
+      const key = username.toLowerCase();
+      try {
+        const snap = await getDoc(doc(firestoreDb, "users", key));
+        if (snap.exists()) {
+          const remote = snap.data();
+          const localUser = window.ensureUserRecord(username);
+          if (typeof remote.balance === 'number') {
+            localUser.balance = remote.balance;
+          }
+          if (Array.isArray(remote.dragons) && remote.dragons.length > 0) {
+            localUser.dragons = remote.dragons;
+          }
+          if (Array.isArray(remote.ownedAbilities)) {
+            localUser.ownedAbilities = Array.from(new Set([...(localUser.ownedAbilities || []), ...remote.ownedAbilities]));
+          }
+          if (Array.isArray(remote.notifications) && remote.notifications.length > 0) {
+            localUser.notifications = remote.notifications;
+          }
+          window.saveDB(window.DB);
+          window.updateHeaderUI();
+          window.renderCurrentTab();
+        }
+        setCloudStatusBadge("☁️ Firestore Live", true);
+      } catch (err) {
+        setCloudStatusBadge("☁️ Local Cache", false);
+      }
+    }
+
+    function startRealtimeListenersForUser(user) {
+      if (!user) return;
+      const key = user.username.toLowerCase();
+
+      if (unsubUserDoc) {
+        unsubUserDoc();
+        unsubUserDoc = null;
+      }
+
+      try {
+        unsubUserDoc = onSnapshot(doc(firestoreDb, "users", key), (snap) => {
+          if (!snap.exists()) return;
+          const remote = snap.data();
+          const current = window.getCurrentUser();
+          if (!current) return;
+
+          if (typeof remote.balance === 'number') {
+            current.balance = remote.balance;
+          }
+          if (Array.isArray(remote.dragons) && remote.dragons.length > 0) {
+            current.dragons = remote.dragons;
+          }
+          if (Array.isArray(remote.notifications)) {
+            current.notifications = remote.notifications;
+          }
+          window.saveDB(window.DB);
+          window.updateHeaderUI();
+          if (window.activeTab === 'library' || window.activeTab === 'wallet' || window.activeTab === 'notifications') {
+            window.renderCurrentTab();
+          }
+        });
+      } catch (e) {}
+
+      if (unsubAdminDeposits) { unsubAdminDeposits(); unsubAdminDeposits = null; }
+      if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
+
+      if (window.isUserAdmin(user)) {
+        try {
+          unsubAdminDeposits = onSnapshot(collection(firestoreDb, "deposits"), (snapshot) => {
+            const list = [];
+            snapshot.forEach(d => list.push({ id: d.id, type: 'deposit', ...d.data() }));
+            cachedDeposits = list;
+            mergeAndRefreshAdminRequests();
+          });
+
+          unsubAdminWithdrawals = onSnapshot(collection(firestoreDb, "withdrawals"), (snapshot) => {
+            const list = [];
+            snapshot.forEach(d => list.push({ id: d.id, type: 'withdraw', ...d.data() }));
+            cachedWithdrawals = list;
+            mergeAndRefreshAdminRequests();
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function publishRequestToCloud(reqObj) {
+      try {
+        const colName = reqObj.type === 'deposit' ? 'deposits' : 'withdrawals';
+        await setDoc(doc(firestoreDb, colName, reqObj.id), reqObj);
+      } catch (e) {}
+    }
+
+    async function updateRequestStatusInCloud(reqId, reqType, status) {
+      try {
+        const colName = reqType === 'deposit' ? 'deposits' : 'withdrawals';
+        await updateDoc(doc(firestoreDb, colName, reqId), {
+          status,
+          resolvedAt: Date.now()
+        });
+      } catch (e) {}
+    }
+
+    async function clearAdminRequestsInCloud() {
+      try {
+        const [depSnap, witSnap] = await Promise.all([
+          getDocs(collection(firestoreDb, "deposits")),
+          getDocs(collection(firestoreDb, "withdrawals"))
+        ]);
+        const deletions = [];
+        depSnap.forEach(d => deletions.push(deleteDoc(doc(firestoreDb, "deposits", d.id))));
+        witSnap.forEach(d => deletions.push(deleteDoc(doc(firestoreDb, "withdrawals", d.id))));
+        await Promise.all(deletions);
+        cachedDeposits = [];
+        cachedWithdrawals = [];
+      } catch (e) {}
+    }
+
+    async function findOrCreatePvPRoom(playerUser, playerDragon, playerSpecies, playerAbilities) {
+      try {
+        const q = query(collection(firestoreDb, "battle_rooms"), where("status", "==", "waiting"));
+        const snap = await getDocs(q);
+        let matchedRoom = null;
+
+        snap.forEach(docSnap => {
+          const room = { id: docSnap.id, ...docSnap.data() };
+          if (
+            !matchedRoom &&
+            room.hostUsername &&
+            room.hostUsername.toLowerCase() !== playerUser.username.toLowerCase() &&
+            Math.abs((room.hostAtk || 25) - playerDragon.atk) <= Math.max(18, playerDragon.atk * 0.3)
+          ) {
+            matchedRoom = room;
+          }
+        });
+
+        if (matchedRoom) {
+          const roomRef = doc(firestoreDb, "battle_rooms", matchedRoom.id);
+          const enemyHp = matchedRoom.hostHp || 150;
+          const enemyAtk = matchedRoom.hostAtk || 30;
+          const enemyDef = matchedRoom.hostDef || 18;
+
+          await updateDoc(roomRef, {
+            status: "active",
+            guestUsername: playerUser.username,
+            guestDragonName: playerDragon.nickname,
+            guestSpeciesId: playerSpecies.id,
+            guestHp: playerDragon.maxHp,
+            guestMaxHp: playerDragon.maxHp,
+            guestAtk: playerDragon.atk,
+            guestDef: playerDragon.def,
+            updatedAt: Date.now()
+          });
+
+          subscribeToBattleRoom(matchedRoom.id, 'guest');
+
+          return {
+            roomId: matchedRoom.id,
+            role: 'guest',
+            dragonUid: playerDragon.uid,
+            playerSpecies,
+            playerMaxHp: playerDragon.maxHp,
+            playerHp: playerDragon.maxHp,
+            playerAtk: playerDragon.atk,
+            playerDef: playerDragon.def,
+            playerAbilities,
+            playerShield: false,
+            energy: 100,
+            rivalUser: matchedRoom.hostUsername,
+            enemySpecies: window.SPECIES_CATALOG.find(s => s.id === matchedRoom.hostSpeciesId) || playerSpecies,
+            enemyMaxHp: enemyHp,
+            enemyHp: enemyHp,
+            enemyAtk: enemyAtk,
+            enemyDef: enemyDef,
+            enemyShield: false,
+            turn: 'host',
+            finished: false,
+            winner: null,
+            logs: [`🌐 ¡Sala real vinculada con @${matchedRoom.hostUsername}! Apuesta: 1.00 USDT.`]
+          };
+        }
+
+        const roomId = "room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const roomPayload = {
+          id: roomId,
+          status: "waiting",
+          hostUsername: playerUser.username,
+          hostDragonName: playerDragon.nickname,
+          hostSpeciesId: playerSpecies.id,
+          hostHp: playerDragon.maxHp,
+          hostMaxHp: playerDragon.maxHp,
+          hostAtk: playerDragon.atk,
+          hostDef: playerDragon.def,
+          guestUsername: null,
+          guestHp: 0,
+          lastAction: null,
+          winner: null,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+
+        await setDoc(doc(firestoreDb, "battle_rooms", roomId), roomPayload);
+        subscribeToBattleRoom(roomId, 'host');
+
+        return {
+          roomId,
+          role: 'host',
+          waitingForRealPlayer: true,
+          dragonUid: playerDragon.uid,
+          playerSpecies,
+          playerMaxHp: playerDragon.maxHp,
+          playerHp: playerDragon.maxHp,
+          playerAtk: playerDragon.atk,
+          playerDef: playerDragon.def,
+          playerAbilities,
+          playerShield: false,
+          energy: 100,
+          rivalUser: "Buscando rival real...",
+          enemySpecies: playerSpecies,
+          enemyMaxHp: playerDragon.maxHp,
+          enemyHp: playerDragon.maxHp,
+          enemyAtk: playerDragon.atk,
+          enemyDef: playerDragon.def,
+          enemyShield: false,
+          turn: 'host',
+          finished: false,
+          winner: null,
+          logs: [`🔎 Sala creada en Firestore. Esperando rival real con daño similar (Apuesta: 1.00 USDT)...`]
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function subscribeToBattleRoom(roomId, myRole) {
+      if (unsubBattleRoom) {
+        unsubBattleRoom();
+        unsubBattleRoom = null;
+      }
+      try {
+        unsubBattleRoom = onSnapshot(doc(firestoreDb, "battle_rooms", roomId), (snap) => {
+          if (!snap.exists() || !window.battleState || window.battleState.roomId !== roomId) return;
+          const data = snap.data();
+          const b = window.battleState;
+
+          if (myRole === 'host' && data.guestUsername && b.waitingForRealPlayer) {
+            b.waitingForRealPlayer = false;
+            b.rivalUser = data.guestUsername;
+            b.enemyMaxHp = data.guestMaxHp || b.enemyMaxHp;
+            b.enemyHp = data.guestHp || b.enemyMaxHp;
+            b.enemyAtk = data.guestAtk || b.enemyAtk;
+            b.enemyDef = data.guestDef || b.enemyDef;
+            b.logs.unshift(`⚔️ ¡@${data.guestUsername} se ha unido a la batalla real!`);
+            window.renderCurrentTab();
+          }
+
+          if (data.lastAction && data.lastAction.actorRole !== myRole && !b.finished) {
+            const act = data.lastAction;
+            if (act.damage > 0) {
+              b.playerHp = Math.max(0, b.playerHp - act.damage);
+              b.logs.unshift(`💥 @${b.rivalUser} ${act.summary} (-${act.damage} HP).`);
+              if (b.playerHp <= 0) {
+                window.concludeBattle('enemy');
+                return;
+              }
+            } else {
+              b.logs.unshift(`🛡️ @${b.rivalUser} ${act.summary}.`);
+            }
+            b.turn = 'player';
+            window.renderCurrentTab();
+          }
+        });
+      } catch (e) {}
+    }
+
+    async function pushBattleActionToRoom(roomId, actorRole, damage, summary) {
+      if (!roomId) return;
+      try {
+        await updateDoc(doc(firestoreDb, "battle_rooms", roomId), {
+          lastAction: {
+            actorRole,
+            damage,
+            summary,
+            ts: Date.now()
+          },
+          updatedAt: Date.now()
+        });
+      } catch (e) {}
+    }
+
+    window.FirebaseBridge = {
+      syncUserToCloud,
+      hydrateUserFromCloud,
+      startRealtimeListenersForUser,
+      publishRequestToCloud,
+      updateRequestStatusInCloud,
+      clearAdminRequestsInCloud,
+      findOrCreatePvPRoom,
+      pushBattleActionToRoom
+    };
+  </script>
+
+  <!-- =========================================================================
+       5. CORE GAME LOGIC, WALLET (TRC20 + FAUCETPAY), DRAGONS & AUDIO
+       ========================================================================= -->
+  <script>
+    const LANG_KEY = "dragonforge_lang_v2";
+    let currentLang = localStorage.getItem(LANG_KEY) || "es";
+
+    const I18N = {
+      es: {
+        net_badge: "RED: USDT TRC20",
+        hero_pill: "Crianza • Genética • Arena PvP",
+        intro_subtitle: 'Cría más de <strong class="text-white">360 especies evolutivas</strong> en 6 ramas, genera rendimiento pasivo en <strong class="text-usdt">USDT cada hora</strong> y domina la Arena PvP.',
+        enter_kingdom: "⚔️ ENTRAR AL REINO",
+        dev_mode: "Modo Navegador:",
+        dev_admin: "👑 Vincular Admin (@Yuri90909090)",
+        dev_change: "Cambiar @Telegram",
+        tg_connected: "Telegram Verificado",
+        tg_bound: "Usuario Vinculado",
+        tg_required: "Vinculación Telegram Requerida",
+        tg_fixed_label: "Usuario Fijo de Telegram",
+        tg_no_pass: "✓ Sesión vinculada sin contraseña",
+        tg_input_label: "✈️ Tu Usuario de Telegram (Permanecerá fijo, sin contraseña)",
+        tg_bind_btn: "Fijar",
+        settings_title: "Ajustes y Estadísticas",
+        settings_btn: "Ajustes",
+        lang_section: "Idioma de la Interfaz",
+        lang_desc: "Cambia dinámicamente todo el juego entre Español e Inglés.",
+        sound_section: "Sonido y Música Ambiental",
+        sound_desc: "Melodía oscura misteriosa y efectos sonoros de dragones.",
+        sound_on: "Activado",
+        sound_off: "Silenciado",
+        stats_section: "Estadísticas de tu Imperio",
+        stat_total_dragons: "Dragones Totales",
+        stat_total_hourly: "Generación Total / Hora",
+        stat_daily_proj: "Proyección Diaria (24h)",
+        stat_by_branch: "Desglose por Rama / Raza",
+        stat_individual_list: "Rendimiento Individual por Dragón",
+        stat_no_yield: "Sin ganancia (Regalo)",
+        stat_paused: "Pausado",
+        mobile_net: 'Red: <strong class="text-usdt">USDT TRC20</strong> • Tiempo Real',
+        nav_library: "Mis Dragones",
+        nav_library_short: "Dragones",
+        nav_shop: "Tienda por Ramas",
+        nav_shop_short: "Tienda",
+        nav_lab: "Laboratorio Cría",
+        nav_lab_short: "Cría",
+        nav_arena: "Batalla PvP",
+        nav_arena_short: "Batalla",
+        nav_wallet: "Wallet",
+        nav_wallet_short: "Wallet",
+        nav_alerts: "Alertas",
+        nav_alerts_short: "Alertas",
+        nav_admin: "Panel Admin",
+        nav_admin_short: "Admin",
+        kpi_my_dragons: "Mis Dragones",
+        kpi_active: "Activos",
+        kpi_hourly: "Ganancia Pasiva / Hora",
+        kpi_per_day: "/ día",
+        kpi_total_earned: "Total Generado",
+        kpi_roi_note: "ROI 100% en 20 días",
+        kpi_explore: "Explorar Reino",
+        btn_branches: "🏪 Ramas",
+        btn_breed: "🧬 Cría",
+        lib_title: "Biblioteca de Dragones",
+        lib_sub: "💡 Toca sobre cualquier dragón para verlo rugir y lanzar su aliento elemental. La Cría Inicial gratuita no suma USDT.",
+        status_growing: "🥚 Creciendo",
+        status_recovering: "🏥 Recuperando",
+        status_active: "● Activo",
+        hp_label: "Vida (HP)",
+        prod_usdt: "Producción USDT",
+        prod_paused: "Pausado (0.0000 USDT/h)",
+        prod_gift: "0.0000 USDT/h (Regalo Inicial)",
+        accumulated: "Acumulado",
+        abilities_label: "Habilidades",
+        equip_btn: "+ Equipar",
+        no_abilities: "Sin habilidades equipadas",
+        recovering_6h: "🏥 Recuperando (6h reales)",
+        incubating_5h: "🥚 Incubando (5h reales)",
+        battle_1usdt: "⚔️ Batallar (1 USDT)",
+        shop_title: "Santuario de Especies por Ramas",
+        shop_sub: "360 especies organizadas en 6 ramas evolutivas (0.25 a 2,550 USDT) • Recuperación 100% en 20 días.",
+        tab_6branches: "🐉 6 Ramas (360)",
+        tab_abilities: "✨ Habilidades (1-125₮)",
+        species_count: "60 esp.",
+        filter_placeholder: "Filtrar en",
+        touch_hint: "Toca 👆",
+        yield_hour: "Ganancia/Hora:",
+        yield_day: "Ganancia/Día:",
+        roi_100: "ROI 100%:",
+        days_20: "20 días",
+        acquire_btn: "Adquirir",
+        power_dmg: "Poder / Daño:",
+        extra_shield: "Escudo Extra:",
+        breed_inherit: "Herencia Cría:",
+        yes: "Sí",
+        unlocked_buy: "✓ Desbloqueada (Comprar otra)",
+        buy_btn: "Comprar",
+        lab_title: "🧬 Laboratorio Genético y Evolución",
+        lab_sub: 'Cruza dos dragones (incluso la Cría Básica gratuita con uno de rama superior). La cría demora <strong class="text-purple-300">5 horas</strong> en crecer, puede subir de rama y heredar habilidades especiales.',
+        incubation_lbl: "Incubación:",
+        parent_alpha: "Progenitor Alpha",
+        parent_omega: "Progenitor Omega",
+        remove_btn: "Quitar",
+        select_first: "Selecciona el primer dragón abajo",
+        select_second: "Selecciona el segundo dragón abajo",
+        evo_chance: "Probabilidad Evolución de Rama:",
+        inheritable_skills: "Habilidades Heredables:",
+        breed_cta: "✨ Cruzar Dragones (5h)",
+        choose_2_hint: "Elige 2 dragones activos para fusionar su linaje",
+        incubator_title: "🥚 Incubadora Activa (5 Horas para nacer)",
+        time_left: "Tiempo restante:",
+        available_breed: "Dragones Disponibles para Cruzar",
+        skills_count: "Habilidades:",
+        arena_live_badge: "Arena PvP en Tiempo Real",
+        arena_title: "Coliseo de Dragones USDT",
+        arena_sub: 'Compite contra usuarios con dragones de daño equivalente. Saldo mínimo: <strong class="text-white">1.00 USDT</strong>. Ganador: <strong class="text-usdt">+1.00 USDT</strong>. Perdedor: <strong class="text-rose-400">-1.00 USDT</strong> y 6 horas de recuperación en laboratorio sin generar USDT.',
+        your_balance: "Tu Saldo Disponible",
+        ready_fight: "✓ Listo para combatir",
+        need_1usdt: "✕ Recarga al menos 1 USDT",
+        choose_champ: "Elige tu Dragón Campeón",
+        fight_btn: "Pelear",
+        duel_live: "Duelo PvP en Vivo • Apuesta: 1.00 USDT",
+        energy_lbl: "Energía:",
+        shield_active: "🛡️ Escudo",
+        victory_title: "¡VICTORIA! +1.00 USDT GANADO",
+        defeat_title: "DERROTA • -1.00 USDT",
+        victory_desc: "Se ha sumado +1.00 USDT a tu saldo y tu dragón subió de nivel.",
+        defeat_desc: "Se descontó -1.00 USDT de tu saldo y tu dragón entró 6 horas en recuperación en el laboratorio (sin sumar USDT durante este tiempo).",
+        back_coliseum: "Volver al Coliseo",
+        btn_attack: "⚔️ Atacar",
+        btn_defend: "🛡️ Defender (+35% Energía)",
+        btn_power: "🔥 Poder",
+        wallet_title: "Wallet USDT & Microtransacciones",
+        wallet_sub: "Microdepósitos y microretiros desde 0.25 USDT • Vía USDT TRC20 y FaucetPay.",
+        deposit_title: "Depositar USDT",
+        deposit_method_lbl: "Método de Depósito",
+        method_trc20: "USDT TRC20",
+        method_faucetpay: "FaucetPay",
+        deposit_net_trc20: "Red Exclusiva: TRON (TRC20) • Mínimo 0.25 USDT",
+        deposit_net_fp: "Método: FaucetPay • Mínimo 0.25 USDT",
+        step_lbl: "Paso",
+        deposit_amount_lbl: "Cantidad a Depositar (Mín. 0.25 USDT)",
+        continue_wallet: "Continuar y Ver Datos de Pago →",
+        amount_transfer: "Monto a transferir:",
+        official_wallet_lbl: "Billetera Oficial de Depósito (USDT TRC20):",
+        faucetpay_email_lbl: "Correo Oficial de FaucetPay:",
+        copy_btn: "Copiar",
+        txid_lbl: "ID de Transacción (Hash / TXID)",
+        txid_placeholder: "Pega aquí el TXID de tu transferencia TRC20...",
+        fp_user_deposit_lbl: "Tu Nombre de Usuario en FaucetPay",
+        fp_user_deposit_placeholder: "Ej: mi_usuario_faucetpay",
+        back_btn: "← Atrás",
+        submit_deposit: "Aceptar y Notificar Depósito",
+        withdraw_title: "Retirar USDT",
+        withdraw_method_lbl: "Método de Retiro",
+        withdraw_fp_hint: "FaucetPay: retiro de 0.25 USDT hasta 3.00 USDT máximo.",
+        withdraw_trc20_hint: "Wallet Común TRC20: mínimo 3.00 USDT sin límite máximo.",
+        available_lbl: "Disponible:",
+        your_wallet_lbl: "Tu Wallet USDT (TRC20)",
+        fp_user_withdraw_lbl: "Tu Nombre de Usuario en FaucetPay",
+        fp_user_withdraw_placeholder: "Tu usuario exacto de FaucetPay",
+        withdraw_amount_lbl: "Cantidad a Retirar (USDT)",
+        max_btn: "MÁX",
+        submit_withdraw: "Solicitar Retiro USDT",
+        tx_history_title: "Historial de Solicitudes de Depósito y Retiro",
+        no_tx_yet: "Aún no has realizado solicitudes de depósito o retiro.",
+        tx_deposit: "⬇ Depósito",
+        tx_withdraw: "⬆ Retiro",
+        status_pending: "⏳ En Proceso",
+        status_approved: "✓ Aprobado",
+        status_rejected: "✕ Rechazado / Fallido",
+        notif_title: "Centro de Notificaciones",
+        notif_sub: "Historial completo de tus compras, depósitos, retiros, crías y batallas.",
+        clear_all: "Limpiar Todo",
+        no_notifs: "No tienes notificaciones recientes.",
+        admin_panel_title: "Panel de Control de Depósitos y Retiros",
+        admin_panel_sub: "Aprueba o rechaza las solicitudes de los usuarios. Solicitudes pendientes:",
+        clear_admin_btn: "🗑️ Limpiar Panel de Notificaciones",
+        admin_empty: "El panel de notificaciones del administrador está limpio. No hay solicitudes pendientes.",
+        req_deposit: "⬇ Solicitud de Depósito",
+        req_withdraw: "⬆ Solicitud de Retiro",
+        user_lbl: "Usuario:",
+        accept_btn: "✓ Aceptar",
+        reject_btn: "✕ Rechazar",
+        accepted_lbl: "✓ Aceptada",
+        rejected_lbl: "✕ Rechazada",
+        close_btn: "Cerrar",
+        modal_abilities_title: "Habilidades de",
+        modal_abilities_desc: "Las habilidades equipadas aumentan el daño en batalla y se heredan a las crías en el laboratorio.",
+        unequip_btn: "Quitar",
+        equip_action: "Equipar"
+      },
+      en: {
+        net_badge: "NETWORK: USDT TRC20",
+        hero_pill: "Breeding • Genetics • PvP Arena",
+        intro_subtitle: 'Breed over <strong class="text-white">360 evolutionary species</strong> across 6 branches, earn passive <strong class="text-usdt">USDT every hour</strong>, and dominate the PvP Arena.',
+        enter_kingdom: "⚔️ ENTER THE REALM",
+        dev_mode: "Browser Mode:",
+        dev_admin: "👑 Bind Admin (@Yuri90909090)",
+        dev_change: "Change @Telegram",
+        tg_connected: "Telegram Verified",
+        tg_bound: "Bound User",
+        tg_required: "Telegram Binding Required",
+        tg_fixed_label: "Fixed Telegram Username",
+        tg_no_pass: "✓ Passwordless bound session",
+        tg_input_label: "✈️ Your Telegram Username (Remains fixed, no password)",
+        tg_bind_btn: "Bind",
+        settings_title: "Settings & Statistics",
+        settings_btn: "Settings",
+        lang_section: "Interface Language",
+        lang_desc: "Dynamically switch the entire game between Spanish and English.",
+        sound_section: "Sound & Ambient Music",
+        sound_desc: "Mysterious dark ambient melody and interactive dragon sound effects.",
+        sound_on: "Enabled",
+        sound_off: "Muted",
+        stats_section: "Your Empire Statistics",
+        stat_total_dragons: "Total Dragons",
+        stat_total_hourly: "Total Generation / Hour",
+        stat_daily_proj: "Daily Projection (24h)",
+        stat_by_branch: "Breakdown by Branch / Race",
+        stat_individual_list: "Individual Dragon Hourly Yield",
+        stat_no_yield: "No yield (Starter Gift)",
+        stat_paused: "Paused",
+        mobile_net: 'Network: <strong class="text-usdt">USDT TRC20</strong> • Real-Time',
+        nav_library: "My Dragons",
+        nav_library_short: "Dragons",
+        nav_shop: "Branch Store",
+        nav_shop_short: "Store",
+        nav_lab: "Breeding Lab",
+        nav_lab_short: "Breed",
+        nav_arena: "PvP Battle",
+        nav_arena_short: "Battle",
+        nav_wallet: "Wallet",
+        nav_wallet_short: "Wallet",
+        nav_alerts: "Alerts",
+        nav_alerts_short: "Alerts",
+        nav_admin: "Admin Panel",
+        nav_admin_short: "Admin",
+        kpi_my_dragons: "My Dragons",
+        kpi_active: "Active",
+        kpi_hourly: "Passive Yield / Hour",
+        kpi_per_day: "/ day",
+        kpi_total_earned: "Total Generated",
+        kpi_roi_note: "100% ROI in 20 days",
+        kpi_explore: "Explore Realm",
+        btn_branches: "🏪 Branches",
+        btn_breed: "🧬 Breed",
+        lib_title: "Dragon Library",
+        lib_sub: "💡 Tap any dragon to make it roar and unleash elemental breath. The free Starter Dragon adds 0.0000 USDT/h.",
+        status_growing: "🥚 Growing",
+        status_recovering: "🏥 Recovering",
+        status_active: "● Active",
+        hp_label: "Health (HP)",
+        prod_usdt: "USDT Production",
+        prod_paused: "Paused (0.0000 USDT/h)",
+        prod_gift: "0.0000 USDT/h (Starter Gift)",
+        accumulated: "Accumulated",
+        abilities_label: "Abilities",
+        equip_btn: "+ Equip",
+        no_abilities: "No abilities equipped",
+        recovering_6h: "🏥 Recovering (6h real-time)",
+        incubating_5h: "🥚 Incubating (5h real-time)",
+        battle_1usdt: "⚔️ Battle (1 USDT)",
+        shop_title: "Species Sanctuary by Branches",
+        shop_sub: "360 species across 6 evolutionary branches (0.25 to 2,550 USDT) • 100% ROI in 20 days.",
+        tab_6branches: "🐉 6 Branches (360)",
+        tab_abilities: "✨ Abilities (1-125₮)",
+        species_count: "60 sp.",
+        filter_placeholder: "Filter in",
+        touch_hint: "Tap 👆",
+        yield_hour: "Yield/Hour:",
+        yield_day: "Yield/Day:",
+        roi_100: "100% ROI:",
+        days_20: "20 days",
+        acquire_btn: "Acquire",
+        power_dmg: "Power / Damage:",
+        extra_shield: "Extra Shield:",
+        breed_inherit: "Offspring Inherit:",
+        yes: "Yes",
+        unlocked_buy: "✓ Unlocked (Buy another)",
+        buy_btn: "Buy",
+        lab_title: "🧬 Genetic & Evolution Lab",
+        lab_sub: 'Crossbreed two dragons (including the free Starter Dragon with a higher branch). Offspring takes <strong class="text-purple-300">5 hours</strong> to mature, can upgrade branch, and inherit special skills.',
+        incubation_lbl: "Incubation:",
+        parent_alpha: "Alpha Parent",
+        parent_omega: "Omega Parent",
+        remove_btn: "Remove",
+        select_first: "Select the first dragon below",
+        select_second: "Select the second dragon below",
+        evo_chance: "Branch Evolution Chance:",
+        inheritable_skills: "Inheritable Skills:",
+        breed_cta: "✨ Crossbreed Dragons (5h)",
+        choose_2_hint: "Choose 2 active dragons to fuse their bloodline",
+        incubator_title: "🥚 Active Incubator (5 Hours to hatch)",
+        time_left: "Time remaining:",
+        available_breed: "Available Dragons for Breeding",
+        skills_count: "Skills:",
+        arena_live_badge: "Real-Time PvP Arena",
+        arena_title: "USDT Dragon Coliseum",
+        arena_sub: 'Compete against players with equivalent dragon damage. Minimum balance: <strong class="text-white">1.00 USDT</strong>. Winner: <strong class="text-usdt">+1.00 USDT</strong>. Loser: <strong class="text-rose-400">-1.00 USDT</strong> and 6-hour lab recovery without generating USDT.',
+        your_balance: "Your Available Balance",
+        ready_fight: "✓ Ready to battle",
+        need_1usdt: "✕ Deposit at least 1 USDT",
+        choose_champ: "Choose Your Champion Dragon",
+        fight_btn: "Fight",
+        duel_live: "Live PvP Duel • Stake: 1.00 USDT",
+        energy_lbl: "Energy:",
+        shield_active: "🛡️ Shield",
+        victory_title: "VICTORY! +1.00 USDT WON",
+        defeat_title: "DEFEAT • -1.00 USDT",
+        victory_desc: "+1.00 USDT has been added to your balance and your dragon leveled up.",
+        defeat_desc: "-1.00 USDT was deducted from your balance and your dragon entered 6-hour lab recovery (no USDT earned during recovery).",
+        back_coliseum: "Back to Coliseum",
+        btn_attack: "⚔️ Attack",
+        btn_defend: "🛡️ Defend (+35% Energy)",
+        btn_power: "🔥 Power",
+        wallet_title: "USDT Wallet & Microtransactions",
+        wallet_sub: "Micro-deposits and micro-withdrawals starting at 0.25 USDT • Via USDT TRC20 and FaucetPay.",
+        deposit_title: "Deposit USDT",
+        deposit_method_lbl: "Deposit Method",
+        method_trc20: "USDT TRC20",
+        method_faucetpay: "FaucetPay",
+        deposit_net_trc20: "Exclusive Network: TRON (TRC20) • Min 0.25 USDT",
+        deposit_net_fp: "Method: FaucetPay • Min 0.25 USDT",
+        step_lbl: "Step",
+        deposit_amount_lbl: "Amount to Deposit (Min. 0.25 USDT)",
+        continue_wallet: "Continue & View Payment Details →",
+        amount_transfer: "Amount to transfer:",
+        official_wallet_lbl: "Official Deposit Wallet (USDT TRC20):",
+        faucetpay_email_lbl: "Official FaucetPay Email:",
+        copy_btn: "Copy",
+        txid_lbl: "Transaction ID (Hash / TXID)",
+        txid_placeholder: "Paste your TRC20 transfer TXID here...",
+        fp_user_deposit_lbl: "Your FaucetPay Username",
+        fp_user_deposit_placeholder: "Ex: my_faucetpay_username",
+        back_btn: "← Back",
+        submit_deposit: "Confirm & Notify Deposit",
+        withdraw_title: "Withdraw USDT",
+        withdraw_method_lbl: "Withdrawal Method",
+        withdraw_fp_hint: "FaucetPay: withdraw from 0.25 USDT up to 3.00 USDT max.",
+        withdraw_trc20_hint: "Standard TRC20 Wallet: minimum 3.00 USDT with no maximum limit.",
+        available_lbl: "Available:",
+        your_wallet_lbl: "Your USDT Wallet (TRC20)",
+        fp_user_withdraw_lbl: "Your FaucetPay Username",
+        fp_user_withdraw_placeholder: "Your exact FaucetPay username",
+        withdraw_amount_lbl: "Amount to Withdraw (USDT)",
+        max_btn: "MAX",
+        submit_withdraw: "Request USDT Withdrawal",
+        tx_history_title: "Deposit & Withdrawal Request History",
+        no_tx_yet: "You have not submitted any deposit or withdrawal requests yet.",
+        tx_deposit: "⬇ Deposit",
+        tx_withdraw: "⬆ Withdrawal",
+        status_pending: "⏳ Processing",
+        status_approved: "✓ Approved",
+        status_rejected: "✕ Rejected / Failed",
+        notif_title: "Notification Center",
+        notif_sub: "Complete history of your purchases, deposits, withdrawals, hatchlings, and battles.",
+        clear_all: "Clear All",
+        no_notifs: "You have no recent notifications.",
+        admin_panel_title: "Deposit & Withdrawal Control Panel",
+        admin_panel_sub: "Approve or reject user requests. Pending requests:",
+        clear_admin_btn: "🗑️ Clear Notification Panel",
+        admin_empty: "Admin notification panel is clean. No pending requests.",
+        req_deposit: "⬇ Deposit Request",
+        req_withdraw: "⬆ Withdrawal Request",
+        user_lbl: "User:",
+        accept_btn: "✓ Accept",
+        reject_btn: "✕ Reject",
+        accepted_lbl: "✓ Accepted",
+        rejected_lbl: "✕ Rejected",
+        close_btn: "Close",
+        modal_abilities_title: "Abilities of",
+        modal_abilities_desc: "Equipped abilities increase battle damage and can be inherited by offspring in the lab.",
+        unequip_btn: "Remove",
+        equip_action: "Equip"
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
+    }
+
+    function setLanguage(lang) {
+      if (lang !== 'es' && lang !== 'en') return;
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      applyLanguageToStaticUI();
+      renderIntroTelegramBox();
+      if (getCurrentUser()) {
+        updateHeaderUI();
+        renderNavigation();
+        renderCurrentTab();
+      }
+      const modal = document.getElementById('modal-overlay');
+      if (modal && !modal.classList.contains('hidden') && modal.getAttribute('data-modal-type') === 'settings') {
+        openSettingsModal();
+      }
+      showToast(lang === 'es' ? '🇪🇸 Idioma cambiado a Español' : '🇺🇸 Language switched to English', 'info');
+    }
+
+    function applyLanguageToStaticUI() {
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        el.textContent = t(k);
+      });
+      const introSub = document.getElementById('intro-subtitle');
+      if (introSub) introSub.innerHTML = t('intro_subtitle');
+      const enterBtn = document.getElementById('enter-kingdom-btn');
+      if (enterBtn) enterBtn.textContent = t('enter_kingdom');
+      const devMode = document.getElementById('dev-mode-label');
+      if (devMode) devMode.textContent = t('dev_mode');
+      const devAdmin = document.getElementById('dev-admin-btn');
+      if (devAdmin) devAdmin.textContent = t('dev_admin');
+      const devChange = document.getElementById('dev-change-btn');
+      if (devChange) devChange.textContent = t('dev_change');
+
+      const esPill = document.getElementById('intro-lang-es');
+      const enPill = document.getElementById('intro-lang-en');
+      if (esPill && enPill) {
+        esPill.className = `px-2.5 py-0.5 rounded-full transition cursor-pointer ${currentLang === 'es' ? 'bg-accent text-darkbg font-extrabold' : 'text-slate-400 hover:text-white'}`;
+        enPill.className = `px-2.5 py-0.5 rounded-full transition cursor-pointer ${currentLang === 'en' ? 'bg-accent text-darkbg font-extrabold' : 'text-slate-400 hover:text-white'}`;
+      }
+
+      const settingsLbl = document.getElementById('header-settings-label');
+      if (settingsLbl) settingsLbl.textContent = t('settings_btn');
+      const langCodeEl = document.getElementById('header-lang-code');
+      if (langCodeEl) langCodeEl.textContent = currentLang.toUpperCase();
+      const soundBadgeEl = document.getElementById('header-sound-badge');
+      if (soundBadgeEl) soundBadgeEl.textContent = (typeof audioEngine !== 'undefined' && audioEngine.isPlaying) ? 'ON' : 'OFF';
+      const mobileNet = document.getElementById('mobile-net-text');
+      if (mobileNet) mobileNet.innerHTML = t('mobile_net');
+    }
+
+    const OFFICIAL_WALLET = "TGC7YmHfBxJhtm5p1h5x1Xmq62kSoZ1JUs";
+    const FAUCETPAY_EMAIL = "yurismeldm@gmail.com";
+    const ADMIN_USERNAME = "Yuri90909090";
+    const ROI_DAYS = 20;
+    const ROI_HOURS = ROI_DAYS * 24;
+    const BREED_DURATION_MS = 5 * 3600 * 1000;
+    const RECOVERY_DURATION_MS = 6 * 3600 * 1000;
+
+    const BRANCHES = [
+      {
+        id: 'rama_basica', num: 1, name: 'Rama Básica', nameEn: 'Basic Branch',
+        shortName: '1. Básica', shortNameEn: '1. Basic', icon: '🥚',
+        priceRange: '0.25 - 2.50 USDT', minPrice: 0.25, maxPrice: 2.50, count: 60,
+        color: '#94A3B8', border: 'rgba(148,163,184,0.4)',
+        badge: 'bg-slate-800 text-slate-200 border border-slate-600',
+        desc: 'Dragones jóvenes recién despertados. Ideales para iniciar tu granja USDT y realizar primeros cruces genéticos.',
+        descEn: 'Newly awakened young dragons. Ideal to start your USDT farm and perform first genetic crossbreeds.'
+      },
+      {
+        id: 'rama_elemental', num: 2, name: 'Rama Elemental', nameEn: 'Elemental Branch',
+        shortName: '2. Elemental', shortNameEn: '2. Elemental', icon: '🔥',
+        priceRange: '3.00 - 25.00 USDT', minPrice: 3.00, maxPrice: 25.00, count: 60,
+        color: '#38BDF8', border: 'rgba(56,189,248,0.45)',
+        badge: 'bg-sky-950/90 text-sky-300 border border-sky-500/40',
+        desc: 'Maestros de Fuego, Agua, Tierra y Viento. Sus escamas canalizan energía elemental pura cada hora.',
+        descEn: 'Masters of Fire, Water, Earth, and Wind. Their scales channel pure elemental energy every hour.'
+      },
+      {
+        id: 'rama_bestial', num: 3, name: 'Rama Bestial', nameEn: 'Beast Branch',
+        shortName: '3. Bestial', shortNameEn: '3. Beast', icon: '🦁',
+        priceRange: '30.00 - 150.00 USDT', minPrice: 30.00, maxPrice: 150.00, count: 60,
+        color: '#10B981', border: 'rgba(16,185,129,0.45)',
+        badge: 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/40',
+        desc: 'Depredadores colosales de Garra Férrea, Colmillo Obsidiana y Escama Roja con alto daño físico.',
+        descEn: 'Colossal predators of Iron Claw, Obsidian Fang, and Red Scale with high physical attack.'
+      },
+      {
+        id: 'rama_arcana', num: 4, name: 'Rama Arcana', nameEn: 'Arcane Branch',
+        shortName: '4. Arcana', shortNameEn: '4. Arcane', icon: '🔮',
+        priceRange: '180.00 - 650.00 USDT', minPrice: 180.00, maxPrice: 650.00, count: 60,
+        color: '#A855F7', border: 'rgba(168,85,247,0.5)',
+        badge: 'bg-purple-950/90 text-purple-300 border border-purple-500/45',
+        desc: 'Entidades de Cristal, Éter y Tormenta que distorsionan el maná y multiplican la producción.',
+        descEn: 'Crystal, Aether, and Storm entities that warp mana and multiply hourly generation.'
+      },
+      {
+        id: 'rama_celestial', num: 5, name: 'Rama Celestial', nameEn: 'Celestial Branch',
+        shortName: '5. Celestial', shortNameEn: '5. Celestial', icon: '☀️',
+        priceRange: '700.00 - 1,450.00 USDT', minPrice: 700.00, maxPrice: 1450.00, count: 60,
+        color: '#FCD535', border: 'rgba(252,213,53,0.55)',
+        badge: 'bg-amber-950/90 text-amber-300 border border-amber-500/50',
+        desc: 'Guardianes Solares, Lunares y Astrales forjados en el firmamento con alas de luz estelar.',
+        descEn: 'Solar, Lunar, and Astral guardians forged in the firmament with wings of starlight.'
+      },
+      {
+        id: 'rama_epica', num: 6, name: 'Rama Épica / Suprema', nameEn: 'Epic / Supreme Branch',
+        shortName: '6. Épica Final', shortNameEn: '6. Epic Final', icon: '👑',
+        priceRange: '1,500.00 - 2,550.00 USDT', minPrice: 1500.00, maxPrice: 2550.00, count: 60,
+        color: '#F43F5E', border: 'rgba(244,63,94,0.6)',
+        badge: 'bg-rose-950/90 text-rose-300 border border-rose-500/55',
+        desc: 'Soberanos del Apocalipsis y Dragones Eternos. La cúspide máxima de poder y rendimiento USDT.',
+        descEn: 'Sovereigns of the Apocalypse and Eternal Dragons. The ultimate pinnacle of power and USDT yield.'
+      }
+    ];
+
+    function getBranchName(br) { return currentLang === 'en' ? (br.nameEn || br.name) : br.name; }
+    function getBranchShort(br) { return currentLang === 'en' ? (br.shortNameEn || br.shortName) : br.shortName; }
+    function getBranchDesc(br) { return currentLang === 'en' ? (br.descEn || br.desc) : br.desc; }
+
+    const ELEMENTS = [
+      { id: 'fuego', name: 'Fuego', nameEn: 'Fire', icon: '🔥', primary: '#F97316', secondary: '#7C2D12', highlight: '#FEF08A', glow: 'rgba(249,115,22,0.8)' },
+      { id: 'agua', name: 'Agua / Hielo', nameEn: 'Water / Ice', icon: '❄️', primary: '#0EA5E9', secondary: '#1E3A8A', highlight: '#E0F2FE', glow: 'rgba(14,165,233,0.8)' },
+      { id: 'rayo', name: 'Tormenta', nameEn: 'Storm', icon: '⚡', primary: '#EAB308', secondary: '#713F12', highlight: '#FEF9C3', glow: 'rgba(234,179,8,0.8)' },
+      { id: 'sombra', name: 'Obsidiana', nameEn: 'Obsidian', icon: '🌑', primary: '#9333EA', secondary: '#2E1065', highlight: '#F3E8FF', glow: 'rgba(147,51,234,0.8)' },
+      { id: 'cristal', name: 'Éter Cristal', nameEn: 'Crystal Aether', icon: '💎', primary: '#00F5D4', secondary: '#134E4A', highlight: '#ECFEFF', glow: 'rgba(0,245,212,0.8)' },
+      { id: 'tierra', name: 'Tierra / Natura', nameEn: 'Earth / Nature', icon: '🌿', primary: '#10B981', secondary: '#064E3B', highlight: '#D1FAE5', glow: 'rgba(16,185,129,0.8)' }
+    ];
+
+    function getElementName(el) { return currentLang === 'en' ? (el.nameEn || el.name) : el.name; }
+
+    const PREFIXES = [
+      "Ignis", "Aether", "Drakon", "Valkor", "Pyros", "Glacius", "Umbra", "Solis",
+      "Zephyr", "Chronos", "Nyx", "Obsidian", "Titan", "Kaelen", "Zircon", "Aurelia",
+      "Vortex", "Crimso", "Brimstone", "Tempest", "Hydra", "Cinder", "Nova", "Eclipse",
+      "Astral", "Onyx", "Inferno", "Cobalt", "Sylvan", "Mythos", "Gorgon", "Fenrir",
+      "Saphir", "Rubis", "Ember", "Frost", "Thunder", "Shadow", "Lumina", "Chaos",
+      "Ragnar", "Valhalla", "Eternus", "Abyss", "Zenith", "Valkyrie", "Solaris", "Lunaris",
+      "Dracarys", "Tiamat", "Bahamut", "Leviathan", "Fafnir", "Smaug", "Alduin", "Vermithrax",
+      "Quetzal", "Ouroboros", "Apophis", "Seraph"
+    ];
+
+    const TITLES = [
+      "Cría", "Explorador", "Guardián", "Cazador", "Acechador", "Coloso",
+      "Alado", "Escama Roja", "Garra Férrea", "Aliento Ígneo", "Tempestad", "Centinela",
+      "Conquistador", "Místico", "Oráculo", "Soberano", "Emperador", "Supremo",
+      "Primordial", "Inmortal", "Celestial", "Apocalipsis", "Eterno", "Omnisciente"
+    ];
+
+    const SPECIES_CATALOG = (() => {
+      const list = [{
+        id: 'sp_starter_free', index: 0, name: 'Cría Básica del Inicio',
+        branch: BRANCHES[0], element: ELEMENTS[0], price: 0, hourlyYield: 0, hp: 120, atk: 22, def: 14
+      }];
+      let globalIdx = 1;
+      BRANCHES.forEach((branch, bIdx) => {
+        for (let i = 0; i < branch.count; i++) {
+          const progress = i / (branch.count - 1);
+          const rawPrice = branch.minPrice + (branch.maxPrice - branch.minPrice) * Math.pow(progress, 1.35);
+          const price = rawPrice < 10 ? Number(rawPrice.toFixed(2)) : Math.round(rawPrice);
+          const hourlyYield = Number((price / ROI_HOURS).toFixed(6));
+          const element = ELEMENTS[(globalIdx + bIdx) % ELEMENTS.length];
+          const prefix = PREFIXES[i % PREFIXES.length].trim();
+          const title = TITLES[(bIdx * 4 + Math.floor(i / 15)) % TITLES.length];
+          const powerScale = 1 + bIdx * 1.4 + progress * 1.2;
+          list.push({
+            id: `sp_${globalIdx}`, index: globalIdx, name: `${prefix} ${title}`,
+            branch, element, price, hourlyYield,
+            hp: Math.round(140 * powerScale), atk: Math.round(28 * powerScale), def: Math.round(18 * powerScale)
+          });
+          globalIdx++;
+        }
+      });
+      return list;
+    })();
+    window.SPECIES_CATALOG = SPECIES_CATALOG;
+
+    const SPECIAL_ABILITIES = [
+      { id: 'ab_1', name: 'Aliento de Brasas', price: 1, damageBonus: 18, defenseBonus: 5, element: 'fuego', desc: 'Lanza una ráfaga ardiente que quema escamas enemigas.' },
+      { id: 'ab_2', name: 'Escudo de Escarcha', price: 4, damageBonus: 14, defenseBonus: 22, element: 'agua', desc: 'Crea una barrera cristalina que absorbe impactos.' },
+      { id: 'ab_3', name: 'Descarga Voltaica', price: 12, damageBonus: 38, defenseBonus: 10, element: 'rayo', desc: 'Rayo fulminante de alto voltaje directo al núcleo.' },
+      { id: 'ab_4', name: 'Velo de Obsidiana', price: 25, damageBonus: 52, defenseBonus: 28, element: 'sombra', desc: 'Golpe sombrío crítico que atraviesa armaduras.' },
+      { id: 'ab_5', name: 'Prisma de Éter', price: 50, damageBonus: 85, defenseBonus: 40, element: 'cristal', desc: 'Explosión cuántica de energía dracónica pura.' },
+      { id: 'ab_6', name: 'Cataclismo Solar', price: 85, damageBonus: 130, defenseBonus: 55, element: 'fuego', desc: 'Invoca una llamarada estelar devastadora.' },
+      { id: 'ab_7', name: 'Juicio del Dragón Eterno', price: 125, damageBonus: 210, defenseBonus: 80, element: 'cristal', desc: 'Poder supremo ancestral de daño masivo.' }
+    ];
+
+    function renderDragonSVG(species, sizeClass = "w-24 h-24", isEgg = false, hueShift = 0, interactiveUid = null) {
+      const el = species.element || ELEMENTS[0];
+      const brNum = species.branch ? species.branch.num : 1;
+
+      if (isEgg) {
+        return `
+          <svg viewBox="0 0 120 120" class="${sizeClass} egg-anim select-none drop-shadow-[0_0_16px_${el.glow}]">
+            <defs>
+              <radialGradient id="eggGrad_${species.id}" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="${el.highlight}" />
+                <stop offset="48%" stop-color="${el.primary}" />
+                <stop offset="100%" stop-color="${el.secondary}" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="107" rx="28" ry="6" fill="rgba(0,0,0,0.55)" />
+            <path d="M60 16 C35 16, 25 52, 27 79 C29 97, 44 105, 60 105 C76 105, 91 97, 93 79 C95 52, 85 16, 60 16 Z"
+                  fill="url(#eggGrad_${species.id})" stroke="${el.highlight}" stroke-width="2.2" />
+            <path d="M38 55 L50 63 L44 74 L62 81 L78 67" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-opacity="0.85" />
+            <circle cx="47" cy="40" r="4.5" fill="#ffffff" fill-opacity="0.5" />
+          </svg>
+        `;
+      }
+
+      const gradId = `drgBody_${species.id}_${Math.abs(Math.round(hueShift))}`;
+      const wingGradId = `drgWing_${species.id}_${Math.abs(Math.round(hueShift))}`;
+      const scalePatternId = `drgScales_${species.id}_${Math.abs(Math.round(hueShift))}`;
+      const clickAttr = interactiveUid ? `onclick="triggerDragonRoar(event, '${interactiveUid}', '${el.id}')"` : '';
+      const cursorClass = interactiveUid ? 'cursor-pointer hover:scale-105 transition-transform' : '';
+
+      return `
+        <svg viewBox="0 0 120 120" ${clickAttr}
+             style="filter: hue-rotate(${hueShift}deg) drop-shadow(0 8px 18px ${el.glow});"
+             class="${sizeClass} dragon-anim-idle select-none ${cursorClass}">
+          <defs>
+            <linearGradient id="${gradId}" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="${el.highlight}" />
+              <stop offset="38%" stop-color="${el.primary}" />
+              <stop offset="100%" stop-color="${el.secondary}" />
+            </linearGradient>
+            <linearGradient id="${wingGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${el.primary}" stop-opacity="0.95" />
+              <stop offset="65%" stop-color="${el.secondary}" stop-opacity="0.98" />
+              <stop offset="100%" stop-color="#060911" stop-opacity="0.95" />
+            </linearGradient>
+            <pattern id="${scalePatternId}" width="8" height="8" patternUnits="userSpaceOnUse">
+              <path d="M0 4 Q4 0 8 4 Q4 8 0 4 Z" fill="none" stroke="${el.highlight}" stroke-width="0.65" stroke-opacity="0.32" />
+            </pattern>
+          </defs>
+
+          <ellipse cx="60" cy="111" rx="32" ry="5.5" fill="rgba(0,0,0,0.58)" />
+
+          <g class="dragon-tail-group">
+            <path d="M52 86 C32 95, 20 87, 15 74 C23 79, 34 82, 47 77"
+                  fill="none" stroke="url(#${gradId})" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M45 80 L39 87 M36 83 L31 90 M27 83 L22 89"
+                  stroke="${el.highlight}" stroke-width="1.4" stroke-linecap="round" />
+            <polygon points="15,74 7,67 12,81" fill="${el.highlight}" />
+          </g>
+
+          <g class="dragon-wing-l">
+            <path d="M56 54 C35 18, 9 20, 4 46 C15 44, 21 51, 18 63 C29 55, 37 59, 40 71 Z"
+                  fill="url(#${wingGradId})" stroke="${el.highlight}" stroke-width="1.5" />
+            <path d="M56 54 C36 30, 18 28, 4 46 M52 57 C34 42, 22 44, 18 63 M48 60 C38 54, 34 60, 40 71"
+                  fill="none" stroke="${el.highlight}" stroke-width="1.2" stroke-opacity="0.78" />
+            <circle cx="6" cy="45" r="2.2" fill="${el.highlight}" />
+          </g>
+
+          <g class="dragon-wing-r">
+            <path d="M64 54 C85 18, 111 20, 116 46 C105 44, 99 51, 102 63 C91 55, 83 59, 80 71 Z"
+                  fill="url(#${wingGradId})" stroke="${el.highlight}" stroke-width="1.5" />
+            <path d="M64 54 C84 30, 102 28, 116 46 M68 57 C86 42, 98 44, 102 63 M72 60 C82 54, 86 60, 80 71"
+                  fill="none" stroke="${el.highlight}" stroke-width="1.2" stroke-opacity="0.78" />
+            <circle cx="114" cy="45" r="2.2" fill="${el.highlight}" />
+          </g>
+
+          <path d="M45 55 C40 72, 44 93, 60 97 C76 93, 80 72, 75 55 Z"
+                fill="url(#${gradId})" stroke="${el.highlight}" stroke-width="1.4" />
+          <path d="M45 55 C40 72, 44 93, 60 97 C76 93, 80 72, 75 55 Z"
+                fill="url(#${scalePatternId})" />
+          <path d="M52 63 Q60 68 68 63 M51 72 Q60 77 69 72 M53 81 Q60 86 67 81"
+                fill="none" stroke="${el.highlight}" stroke-width="1.6" stroke-opacity="0.85" />
+
+          <path d="M46 88 L39 99 L36 101 M50 90 L45 101 M74 88 L81 99 L84 101 M70 90 L75 101"
+                stroke="${el.highlight}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+
+          <g class="dragon-neck-group">
+            <path d="M50 58 L52 37 L68 37 L70 58 Z" fill="url(#${gradId})" />
+            <path d="M52 43 L48 45 M52 50 L48 52 M68 43 L72 45 M68 50 L72 52"
+                  stroke="${el.highlight}" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M44 33 C44 20, 76 20, 76 33 L72 41 L48 41 Z"
+                  fill="url(#${gradId})" stroke="${el.highlight}" stroke-width="1.6" />
+            <path d="M48 24 C40 14, 34 9, 31 6 C37 12, 44 17, 53 21 Z" fill="${el.highlight}" />
+            <path d="M72 24 C80 14, 86 9, 89 6 C83 12, 76 17, 67 21 Z" fill="${el.highlight}" />
+            ${brNum >= 3 ? `<polygon points="60,6 55,19 65,19" fill="#FCD535" />` : ''}
+
+            <g class="dragon-jaw-group">
+              <path d="M49 41 L71 41 L68 48 L52 48 Z" fill="${el.secondary}" stroke="${el.highlight}" stroke-width="1.2" />
+              <polygon points="52,41 54,46 56,41" fill="#FFFFFF" />
+              <polygon points="64,41 66,46 68,41" fill="#FFFFFF" />
+            </g>
+
+            <ellipse cx="53" cy="32" rx="3.5" ry="2.3" fill="#FFFFFF" />
+            <ellipse cx="53.5" cy="32" rx="0.95" ry="2.1" fill="#060911" />
+            <ellipse cx="67" cy="32" rx="3.5" ry="2.3" fill="#FFFFFF" />
+            <ellipse cx="66.5" cy="32" rx="0.95" ry="2.1" fill="#060911" />
+            <circle cx="56" cy="37" r="1.2" fill="#060911" />
+            <circle cx="64" cy="37" r="1.2" fill="#060911" />
+
+            ${brNum >= 5 ? `
+              <ellipse cx="60" cy="11" rx="15" ry="3.6" fill="none" stroke="#FCD535" stroke-width="1.9" />
+            ` : ''}
+          </g>
+        </svg>
+      `;
+    }
+
+    function triggerDragonRoar(event, uid, elementId) {
+      if (event) event.stopPropagation();
+      const svgEl = event ? event.currentTarget : null;
+      if (svgEl) {
+        svgEl.classList.remove('roar-active');
+        void svgEl.offsetWidth;
+        svgEl.classList.add('roar-active');
+      }
+      if (typeof audioEngine !== 'undefined') {
+        audioEngine.playDragonRoar(elementId);
+      }
+      const el = ELEMENTS.find(e => e.id === elementId) || ELEMENTS[0];
+      showToast(`${el.icon} ¡Rugido elemental de ${getElementName(el)}!`, 'info');
+    }
+
+    class AmbientMusicEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.delayNode = null;
+        this.delayFeedback = null;
+        this.filterNode = null;
+        this.isPlaying = false;
+        this.intervalId = null;
+        this.lfoInterval = null;
+        this.step = 0;
+        this.mysticNotes = [293.66, 329.63, 349.23, 440.00, 493.88, 523.25, 587.33, 659.25, 880.00];
+        this.darkPads = [
+          [73.42, 146.83, 220.00, 261.63, 329.63],
+          [58.27, 116.54, 174.61, 220.00, 293.66],
+          [65.41, 130.81, 196.00, 246.94, 329.63],
+          [55.00, 110.00, 164.81, 220.00, 261.63]
+        ];
+      }
+
+      ensureCtx() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!this.ctx) {
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.85, this.ctx.currentTime);
+          this.filterNode = this.ctx.createBiquadFilter();
+          this.filterNode.type = 'lowpass';
+          this.filterNode.frequency.setValueAtTime(680, this.ctx.currentTime);
+          this.filterNode.Q.setValueAtTime(2.4, this.ctx.currentTime);
+          this.delayNode = this.ctx.createDelay(2.0);
+          this.delayNode.delayTime.setValueAtTime(0.48, this.ctx.currentTime);
+          this.delayFeedback = this.ctx.createGain();
+          this.delayFeedback.gain.setValueAtTime(0.42, this.ctx.currentTime);
+          const delayWet = this.ctx.createGain();
+          delayWet.gain.setValueAtTime(0.35, this.ctx.currentTime);
+          this.filterNode.connect(this.masterGain);
+          this.filterNode.connect(this.delayNode);
+          this.delayNode.connect(this.delayFeedback);
+          this.delayFeedback.connect(this.delayNode);
+          this.delayNode.connect(delayWet);
+          delayWet.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      }
+
+      toggle() {
+        if (this.isPlaying) this.stop();
+        else this.start();
+        applyLanguageToStaticUI();
+        return this.isPlaying;
+      }
+
+      start() {
+        if (this.isPlaying) return;
+        try {
+          this.ensureCtx();
+          this.isPlaying = true;
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+            this.masterGain.gain.setTargetAtTime(0.85, this.ctx.currentTime, 0.4);
+          }
+          this.playTick();
+          this.intervalId = setInterval(() => this.playTick(), 2400);
+          let phase = 0;
+          this.lfoInterval = setInterval(() => {
+            if (!this.isPlaying || !this.filterNode || !this.ctx) return;
+            phase += 0.12;
+            this.filterNode.frequency.setTargetAtTime(520 + Math.sin(phase) * 280, this.ctx.currentTime, 0.5);
+          }, 300);
+        } catch (e) {}
+        applyLanguageToStaticUI();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.intervalId) { clearInterval(this.intervalId); this.intervalId = null; }
+        if (this.lfoInterval) { clearInterval(this.lfoInterval); this.lfoInterval = null; }
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+          this.masterGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.25);
+        }
+        applyLanguageToStaticUI();
+      }
+
+      playDragonRoar(elementId = 'fuego') {
+        if (!this.isPlaying) return;
+        try {
+          this.ensureCtx();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = elementId === 'rayo' || elementId === 'cristal' ? 'triangle' : 'sawtooth';
+          const baseFreq = elementId === 'cristal' ? 320 : elementId === 'agua' ? 240 : 145;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.6, now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.45);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.065, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+          osc.connect(gain);
+          gain.connect(this.masterGain || this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        } catch (e) {}
+      }
+
+      playTick() {
+        if (!this.isPlaying || !this.ctx || !this.filterNode) return;
+        const now = this.ctx.currentTime;
+        if (this.step % 4 === 0) {
+          const chord = this.darkPads[(this.step / 4) % this.darkPads.length];
+          chord.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.detune.setValueAtTime(idx % 2 === 0 ? 4 : -4, now);
+            const peak = idx === 0 ? 0.045 : 0.016;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(peak, now + 2.8);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 10.2);
+            osc.connect(gain);
+            gain.connect(this.filterNode);
+            osc.start(now);
+            osc.stop(now + 10.5);
+          });
+        }
+        const baseIdx = (this.step * 2) % this.mysticNotes.length;
+        const secondIdx = (baseIdx + 2 + (this.step % 3)) % this.mysticNotes.length;
+        [this.mysticNotes[baseIdx], this.mysticNotes[secondIdx]].forEach((noteFreq, nIdx) => {
+          const startAt = now + nIdx * 0.65;
+          const chimeOsc = this.ctx.createOscillator();
+          const chimeGain = this.ctx.createGain();
+          chimeOsc.type = 'sine';
+          chimeOsc.frequency.setValueAtTime(noteFreq, startAt);
+          chimeGain.gain.setValueAtTime(0.0001, startAt);
+          chimeGain.gain.exponentialRampToValueAtTime(0.024, startAt + 0.28);
+          chimeGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.8);
+          chimeOsc.connect(chimeGain);
+          chimeGain.connect(this.filterNode);
+          chimeOsc.start(startAt);
+          chimeOsc.stop(startAt + 4.0);
+        });
+        this.step++;
+      }
+    }
+
+    const audioEngine = new AmbientMusicEngine();
+
+    const STORAGE_KEY = "dragonforge_usdt_db_v3";
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.users) return parsed;
+        }
+      } catch (e) {}
+      return { fixedTelegramUser: null, users: {}, adminRequests: [] };
+    }
+
+    function saveDB(dbObj) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dbObj)); } catch (e) {}
+    }
+
+    let DB = loadDB();
+    window.DB = DB;
+    window.saveDB = saveDB;
+
+    function createDragonInstance(species, customName = null, status = 'active', readyAt = 0, inheritedAbilities = [], hueShift = 0) {
+      return {
+        uid: 'drg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        speciesId: species.id, nickname: customName || species.name, level: 1,
+        maxHp: species.hp, currentHp: species.hp, atk: species.atk, def: species.def,
+        hourlyYield: species.hourlyYield, totalEarned: 0, status, readyAt,
+        abilities: [...inheritedAbilities], hueShift
+      };
+    }
+
+    function ensureUserRecord(username) {
+      const clean = username.replace(/^@/, '').trim();
+      const key = clean.toLowerCase();
+      if (!DB.users[key]) {
+        const starterSpecies = SPECIES_CATALOG[0];
+        const starterDragon = createDragonInstance(starterSpecies, "Cría Básica del Inicio", "active", 0, [], 0);
+        DB.users[key] = {
+          username: clean, balance: 0.00, lastYieldTimestamp: Date.now(),
+          dragons: [starterDragon], ownedAbilities: [],
+          notifications: [{
+            id: 'welcome_' + Date.now(),
+            title: '🐉 Bienvenido a DragonForge USDT',
+            message: 'Has recibido tu Cría Básica del Inicio gratuita (0.0000 USDT/h, útil para cruzar en el laboratorio). Tu saldo inicial es 0.0000 USDT.',
+            type: 'info', time: Date.now(), read: false
+          }]
+        };
+        saveDB(DB);
+      }
+      return DB.users[key];
+    }
+    window.ensureUserRecord = ensureUserRecord;
+
+    function getCurrentUser() {
+      if (!DB.fixedTelegramUser) return null;
+      return ensureUserRecord(DB.fixedTelegramUser);
+    }
+    window.getCurrentUser = getCurrentUser;
+
+    function isUserAdmin(user) {
+      return user && user.username.toLowerCase() === ADMIN_USERNAME.toLowerCase();
+    }
+    window.isUserAdmin = isUserAdmin;
+
+    function addNotification(user, title, message, type = 'info') {
+      user.notifications.unshift({
+        id: 'ntf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title, message, type, time: Date.now(), read: false
+      });
+      if (user.notifications.length > 60) user.notifications.pop();
+    }
+
+    let isNativeTelegramWebApp = false;
+
+    function initTelegramIdentity() {
+      let tgUser = null;
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+          tgUser = window.Telegram.WebApp.initDataUnsafe?.user || null;
+        }
+      } catch (e) {}
+
+      const badge = document.getElementById('intro-tg-badge');
+      const devBar = document.getElementById('browser-dev-bar');
+
+      if (tgUser) {
+        isNativeTelegramWebApp = true;
+        const resolvedHandle = tgUser.username
+          ? tgUser.username.replace(/^@/, '')
+          : `${(tgUser.first_name || 'Dragon').replace(/\s+/g, '')}_${tgUser.id}`;
+        DB.fixedTelegramUser = resolvedHandle;
+        const u = ensureUserRecord(resolvedHandle);
+        saveDB(DB);
+        if (window.FirebaseBridge) {
+          window.FirebaseBridge.hydrateUserFromCloud(resolvedHandle);
+          window.FirebaseBridge.syncUserToCloud(u);
+        }
+        if (badge) badge.textContent = `${t('tg_connected')}: @${resolvedHandle}`;
+      } else {
+        if (devBar) devBar.classList.remove('hidden');
+        if (DB.fixedTelegramUser) {
+          const u = ensureUserRecord(DB.fixedTelegramUser);
+          if (badge) badge.textContent = `${t('tg_bound')}: @${DB.fixedTelegramUser}`;
+          if (window.FirebaseBridge) {
+            window.FirebaseBridge.hydrateUserFromCloud(DB.fixedTelegramUser);
+            window.FirebaseBridge.syncUserToCloud(u);
+          }
+        } else {
+          if (badge) badge.textContent = t('tg_required');
+        }
+      }
+
+      renderIntroTelegramBox();
+    }
+
+    function renderIntroTelegramBox() {
+      const box = document.getElementById('tg-user-box');
+      if (!box) return;
+
+      if (DB.fixedTelegramUser) {
+        const isAdmin = DB.fixedTelegramUser.toLowerCase() === ADMIN_USERNAME.toLowerCase();
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-xl shrink-0">✈️</div>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">${t('tg_fixed_label')}</div>
+                <div class="font-mono font-extrabold text-base text-white truncate">@${DB.fixedTelegramUser}</div>
+                <div class="text-[11px] text-emerald-400 font-medium">${t('tg_no_pass')}</div>
+              </div>
+            </div>
+            ${isAdmin ? `<span class="px-2.5 py-1 rounded-lg bg-gold/20 border border-gold/50 text-gold text-[10px] font-black uppercase shrink-0">👑 Admin</span>` : ''}
+          </div>
+        `;
+      } else {
+        const autoHandle = `DragonTG_${Math.floor(1000 + Math.random() * 9000)}`;
+        box.innerHTML = `
+          <div class="space-y-2.5">
+            <label class="block text-[11px] uppercase tracking-wider text-sky-300 font-bold">${t('tg_input_label')}</label>
+            <div class="flex gap-2">
+              <input type="text" id="tg-bind-input" value="${autoHandle}" placeholder="@telegram_user"
+                class="flex-1 bg-darkbg border border-slate-700 focus:border-accent rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" />
+              <button type="button" onclick="bindBrowserTelegramInput()"
+                class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-darkbg font-extrabold text-xs uppercase cursor-pointer">
+                ${t('tg_bind_btn')}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function bindBrowserTelegramInput() {
+      const inp = document.getElementById('tg-bind-input');
+      if (!inp) return;
+      const val = inp.value.replace(/^@/, '').trim();
+      if (!val || val.length < 3) {
+        showToast("Ingresa un usuario de Telegram válido.", "error");
+        return;
+      }
+      setFixedTelegramUser(val);
+    }
+
+    function setFixedTelegramUser(handle) {
+      const clean = handle.replace(/^@/, '').trim();
+      DB.fixedTelegramUser = clean;
+      const u = ensureUserRecord(clean);
+      saveDB(DB);
+      if (window.FirebaseBridge) {
+        window.FirebaseBridge.hydrateUserFromCloud(clean);
+        window.FirebaseBridge.syncUserToCloud(u);
+      }
+      renderIntroTelegramBox();
+      const badge = document.getElementById('intro-tg-badge');
+      if (badge) badge.textContent = `${t('tg_bound')}: @${clean}`;
+      showToast(`✈️ Usuario fijo vinculado: @${clean}`, "success");
+    }
+
+    function resetFixedUserPrompt() {
+      if (isNativeTelegramWebApp) return;
+      DB.fixedTelegramUser = null;
+      saveDB(DB);
+      renderIntroTelegramBox();
+    }
+
+    let introAnimId = null;
+
+    function startIntroCanvasAnimation() {
+      const canvas = document.getElementById('intro-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const embers = Array.from({ length: 90 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: -1.2 - Math.random() * 2.5,
+        size: 1.5 + Math.random() * 3.5,
+        color: Math.random() > 0.45 ? '#FF7B00' : '#00F5D4'
+      }));
+
+      const flames = [];
+      const smokePlumes = [];
+      let shakeIntensity = 0;
+      let tick = 0;
+
+      function spawnBreathFlame(originX, originY, dirX, dirY, palette) {
+        for (let i = 0; i < 4; i++) {
+          const spread = (Math.random() - 0.5) * 0.45;
+          const speed = 5.5 + Math.random() * 5.5;
+          const angle = Math.atan2(dirY, dirX) + spread;
+          flames.push({
+            x: originX, y: originY,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            radius: 7 + Math.random() * 14, alpha: 0.95,
+            decay: 0.025 + Math.random() * 0.022, palette
+          });
+        }
+        if (Math.random() < 0.55) {
+          smokePlumes.push({
+            x: originX + dirX * 18, y: originY + dirY * 18,
+            vx: dirX * 2.2 + (Math.random() - 0.5) * 1.5, vy: -1.6 - Math.random() * 1.8,
+            radius: 14 + Math.random() * 18, alpha: 0.34
+          });
+        }
+      }
+
+      function drawFierceDragon(x, y, dir, bodyGradStops, wingGradStops, flapPhase, jawOpen) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(dir, 1);
+
+        const bGrad = ctx.createLinearGradient(-35, -35, 45, 35);
+        bGrad.addColorStop(0, bodyGradStops[0]);
+        bGrad.addColorStop(0.55, bodyGradStops[1]);
+        bGrad.addColorStop(1, bodyGradStops[2]);
+
+        const wGrad = ctx.createLinearGradient(-75, -60, 10, 20);
+        wGrad.addColorStop(0, wingGradStops[0]);
+        wGrad.addColorStop(1, wingGradStops[1]);
+
+        ctx.shadowColor = bodyGradStops[1];
+        ctx.shadowBlur = 26;
+
+        ctx.strokeStyle = bGrad;
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-24, 10);
+        ctx.bezierCurveTo(-56, 24, -76, 8 + Math.sin(flapPhase * 1.2) * 12, -96, -8 + Math.cos(flapPhase) * 10);
+        ctx.stroke();
+
+        const wingAngle = Math.sin(flapPhase) * 26;
+        ctx.fillStyle = wGrad;
+        ctx.beginPath();
+        ctx.moveTo(-8, -8);
+        ctx.bezierCurveTo(-42, -62 + wingAngle, -86, -54 + wingAngle * 0.8, -98, -14 + wingAngle * 0.6);
+        ctx.quadraticCurveTo(-68, -18 + wingAngle * 0.3, -58, 4 + wingAngle * 0.2);
+        ctx.quadraticCurveTo(-34, -4, -6, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = bodyGradStops[0];
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-8, -8);
+        ctx.lineTo(-96, -14 + wingAngle * 0.6);
+        ctx.moveTo(-8, -8);
+        ctx.lineTo(-58, 4 + wingAngle * 0.2);
+        ctx.stroke();
+
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 32, 16, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.2;
+        for (let s = -16; s <= 12; s += 7) {
+          ctx.beginPath();
+          ctx.arc(s, 6, 4.5, -Math.PI * 0.4, Math.PI * 0.4);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = bodyGradStops[0];
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(14, 16); ctx.lineTo(24, 28); ctx.lineTo(31, 27);
+        ctx.moveTo(-14, 16); ctx.lineTo(-22, 29); ctx.lineTo(-29, 29);
+        ctx.stroke();
+
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.moveTo(16, -4);
+        ctx.quadraticCurveTo(32, -22, 44, -14);
+        ctx.lineTo(42, 4);
+        ctx.quadraticCurveTo(28, 12, 14, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = bodyGradStops[0];
+        ctx.beginPath();
+        ctx.moveTo(32, -16); ctx.lineTo(14, -34); ctx.lineTo(25, -13);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.moveTo(36, -18); ctx.lineTo(64, -15); ctx.lineTo(68, -7); ctx.lineTo(38, -5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(40, -5);
+        ctx.rotate(jawOpen * 0.36);
+        ctx.fillStyle = bodyGradStops[2];
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(22, 2); ctx.lineTo(18, 8); ctx.lineTo(-2, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(5, 0); ctx.lineTo(7, -4); ctx.lineTo(9, 0);
+        ctx.moveTo(14, 1); ctx.lineTo(16, -3); ctx.lineTo(18, 1);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(46, -5); ctx.lineTo(48, 1); ctx.lineTo(50, -5);
+        ctx.moveTo(58, -5); ctx.lineTo(60, 0); ctx.lineTo(62, -5);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.ellipse(46, -12, 4.2, 2.5, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#060911';
+        ctx.beginPath();
+        ctx.arc(47, -12, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function renderLoop() {
+        tick += 0.05;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.save();
+        if (shakeIntensity > 0.2) {
+          ctx.translate((Math.random() - 0.5) * shakeIntensity, (Math.random() - 0.5) * shakeIntensity);
+          shakeIntensity *= 0.88;
+        }
+        ctx.clearRect(-20, -20, w + 40, h + 40);
+
+        for (let i = smokePlumes.length - 1; i >= 0; i--) {
+          const sm = smokePlumes[i];
+          sm.x += sm.vx; sm.y += sm.vy; sm.radius += 0.45; sm.alpha -= 0.005;
+          if (sm.alpha <= 0) { smokePlumes.splice(i, 1); continue; }
+          ctx.fillStyle = `rgba(30, 41, 59, ${sm.alpha})`;
+          ctx.beginPath();
+          ctx.arc(sm.x, sm.y, sm.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        embers.forEach(p => {
+          p.x += p.vx + Math.sin(tick + p.y * 0.01) * 0.6;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          ctx.save();
+          ctx.shadowColor = p.color; ctx.shadowBlur = 10; ctx.fillStyle = p.color; ctx.globalAlpha = 0.75;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        const centerY = h * 0.29;
+        const surge = Math.sin(tick * 2.1);
+        const leftX = w * 0.23 + surge * 26;
+        const leftY = centerY + Math.sin(tick * 3.1) * 18;
+        const rightX = w * 0.77 - surge * 26;
+        const rightY = centerY + Math.cos(tick * 2.9) * 18;
+
+        const leftMouthX = leftX + 64;
+        const leftMouthY = leftY - 6;
+        const rightMouthX = rightX - 64;
+        const rightMouthY = rightY - 6;
+
+        if (Math.sin(tick * 3.4) > -0.15) {
+          const a1 = Math.atan2(centerY - leftMouthY, (w * 0.5) - leftMouthX);
+          spawnBreathFlame(leftMouthX, leftMouthY, Math.cos(a1), Math.sin(a1), ['#FFFFFF', '#FDE047', '#F97316', '#991B1B']);
+        }
+        if (Math.cos(tick * 3.1) > -0.15) {
+          const a2 = Math.atan2(centerY - rightMouthY, (w * 0.5) - rightMouthX);
+          spawnBreathFlame(rightMouthX, rightMouthY, Math.cos(a2), Math.sin(a2), ['#FFFFFF', '#A5F3FC', '#00F5D4', '#0369A1']);
+        }
+
+        for (let i = flames.length - 1; i >= 0; i--) {
+          const fl = flames[i];
+          fl.x += fl.vx; fl.y += fl.vy; fl.vx *= 0.97; fl.vy *= 0.97;
+          fl.radius += 0.55; fl.alpha -= fl.decay;
+          if (fl.alpha <= 0 || fl.radius <= 0.5) { flames.splice(i, 1); continue; }
+          const g = ctx.createRadialGradient(fl.x, fl.y, 1, fl.x, fl.y, fl.radius);
+          g.addColorStop(0, `rgba(255,255,255,${fl.alpha})`);
+          g.addColorStop(0.35, fl.palette[1]);
+          g.addColorStop(0.75, fl.palette[2]);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.max(0, fl.alpha);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.radius, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        const midX = (leftMouthX + rightMouthX) * 0.5;
+        const midY = (leftMouthY + rightMouthY) * 0.5;
+        if (Math.abs(surge) > 0.85 && shakeIntensity < 4) shakeIntensity = 6.5;
+
+        const blastRadius = 22 + Math.abs(Math.sin(tick * 9)) * 26;
+        const clashGrad = ctx.createRadialGradient(midX, midY, 2, midX, midY, blastRadius);
+        clashGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
+        clashGrad.addColorStop(0.45, 'rgba(252,213,53,0.65)');
+        clashGrad.addColorStop(1, 'rgba(249,115,22,0)');
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = clashGrad;
+        ctx.beginPath(); ctx.arc(midX, midY, blastRadius, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        drawFierceDragon(leftX, leftY, 1, ['#FEF08A', '#F97316', '#7C2D12'], ['#EA580C', '#431407'], tick * 3.6, 0.5 + 0.5 * Math.sin(tick * 6.5));
+        drawFierceDragon(rightX, rightY, -1, ['#CFFAFE', '#00F5D4', '#0F766E'], ['#06B6D4', '#083344'], tick * 3.6 + 1.4, 0.5 + 0.5 * Math.cos(tick * 6.2));
+
+        ctx.restore();
+        introAnimId = requestAnimationFrame(renderLoop);
+      }
+
+      renderLoop();
+    }
+
+    function handleEnterKingdom() {
+      if (!DB.fixedTelegramUser) {
+        bindBrowserTelegramInput();
+        if (!DB.fixedTelegramUser) return;
+      }
+      if (introAnimId) { cancelAnimationFrame(introAnimId); introAnimId = null; }
+
+      document.getElementById('intro-screen').classList.add('hidden');
+      const appShell = document.getElementById('app-shell');
+      appShell.classList.remove('hidden');
+      appShell.classList.add('flex');
+
+      audioEngine.start();
+
+      const user = getCurrentUser();
+      activeTab = isUserAdmin(user) ? 'admin' : 'library';
+      window.activeTab = activeTab;
+
+      if (window.FirebaseBridge) {
+        window.FirebaseBridge.startRealtimeListenersForUser(user);
+        window.FirebaseBridge.syncUserToCloud(user);
+      }
+
+      processRealTimeProgression();
+      updateHeaderUI();
+      renderCurrentTab();
+      startRealTimeLoop();
+    }
+
+    let activeTab = 'library';
+    window.activeTab = activeTab;
+    let shopSubTab = 'dragons';
+    let shopSelectedBranch = BRANCHES[0].id;
+    let shopSearchQuery = '';
+    let breedParentA = null;
+    let breedParentB = null;
+    let battleState = null;
+    window.battleState = battleState;
+
+    function formatRemaining(ms) {
+      if (ms <= 0) return "00:00:00";
+      const totalSec = Math.floor(ms / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function processRealTimeProgression() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const now = Date.now();
+      let stateChanged = false;
+
+      user.dragons.forEach(drg => {
+        if (drg.status === 'growing' && now >= drg.readyAt) {
+          drg.status = 'active';
+          drg.readyAt = 0;
+          stateChanged = true;
+          addNotification(user, '🥚 ¡Nueva Cría Nacida!', `Tu dragón ${drg.nickname} ha completado sus 5 horas de crecimiento y está activo.`, 'success');
+          showToast(`🥚 ¡${drg.nickname} ha nacido!`, 'success');
+        } else if (drg.status === 'recovering' && now >= drg.readyAt) {
+          drg.status = 'active';
+          drg.currentHp = drg.maxHp;
+          drg.readyAt = 0;
+          stateChanged = true;
+          addNotification(user, '💚 Dragón Recuperado', `${drg.nickname} ha terminado sus 6 horas de recuperación y vuelve a generar USDT.`, 'success');
+          showToast(`💚 ${drg.nickname} está recuperado`, 'success');
+        }
+      });
+
+      const lastTs = user.lastYieldTimestamp || now;
+      const elapsedHours = Math.floor((now - lastTs) / 3600000);
+      if (elapsedHours >= 1) {
+        let totalHourCredit = 0;
+        user.dragons.forEach(drg => {
+          if (drg.status === 'active' && drg.hourlyYield > 0) {
+            const earned = drg.hourlyYield * elapsedHours;
+            drg.totalEarned = (drg.totalEarned || 0) + earned;
+            totalHourCredit += earned;
+          }
+        });
+        if (totalHourCredit > 0) {
+          user.balance = Number((user.balance + totalHourCredit).toFixed(6));
+          addNotification(user, '💰 Ganancia Horaria USDT', `Tus dragones activos han generado +${totalHourCredit.toFixed(4)} USDT (${elapsedHours}h).`, 'success');
+        }
+        user.lastYieldTimestamp = lastTs + elapsedHours * 3600000;
+        stateChanged = true;
+      }
+
+      if (stateChanged) {
+        saveDB(DB);
+        if (window.FirebaseBridge) window.FirebaseBridge.syncUserToCloud(user);
+        updateHeaderUI();
+        renderCurrentTab();
+      }
+    }
+
+    function updateLiveCountdowns() {
+      const now = Date.now();
+      document.querySelectorAll('[data-countdown]').forEach(el => {
+        const target = Number(el.getAttribute('data-countdown'));
+        const diff = target - now;
+        el.textContent = diff <= 0 ? (currentLang === 'en' ? "Ready!" : "¡Listo!") : formatRemaining(diff);
+      });
+    }
+
+    let realTimeTicker = null;
+    function startRealTimeLoop() {
+      if (realTimeTicker) clearInterval(realTimeTicker);
+      realTimeTicker = setInterval(() => {
+        processRealTimeProgression();
+        updateLiveCountdowns();
+      }, 1000);
+    }
+
+    function openSettingsModal() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const modal = document.getElementById('modal-content');
+      const overlay = document.getElementById('modal-overlay');
+      overlay.setAttribute('data-modal-type', 'settings');
+
+      const totalDragons = user.dragons.length;
+      const totalHourly = user.dragons.filter(d => d.status === 'active').reduce((sum, d) => sum + (d.hourlyYield || 0), 0);
+      const totalDaily = totalHourly * 24;
+
+      const branchBreakdown = BRANCHES.map(br => ({
+        branch: br,
+        count: user.dragons.filter(d => (SPECIES_CATALOG.find(s => s.id === d.speciesId) || SPECIES_CATALOG[0]).branch.id === br.id).length
+      }));
+
+      const isSoundOn = audioEngine.isPlaying;
+
+      modal.innerHTML = `
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-accent/15 border border-accent/40 flex items-center justify-center text-lg">⚙️</span>
+            <div>
+              <h3 class="font-display text-lg font-bold text-white">${t('settings_title')}</h3>
+              <span class="text-[11px] font-mono text-sky-400">@${user.username}</span>
+            </div>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-base cursor-pointer">✕</button>
+        </div>
+
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-darkbg/90 border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-white">🌐 ${t('lang_section')}</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">${t('lang_desc')}</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-cardbg p-1 rounded-xl border border-slate-700 shrink-0">
+              <button type="button" onclick="setLanguage('es')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${currentLang === 'es' ? 'bg-accent text-darkbg shadow' : 'text-slate-400 hover:text-white'}">🇪🇸 ES</button>
+              <button type="button" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${currentLang === 'en' ? 'bg-accent text-darkbg shadow' : 'text-slate-400 hover:text-white'}">🇺🇸 EN</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-darkbg/90 border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-white">${isSoundOn ? '🎵' : '🔇'} ${t('sound_section')}</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">${t('sound_desc')}</p>
+            </div>
+            <button type="button" onclick="audioEngine.toggle(); openSettingsModal();"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer shrink-0 ${isSoundOn ? 'bg-gradient-to-r from-usdt to-accent text-darkbg shadow-md' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
+              ${isSoundOn ? `🔊 ${t('sound_on')}` : `🔇 ${t('sound_off')}`}
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-darkbg/90 border border-usdt/35 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-usdt">📊 ${t('stats_section')}</div>
+              <span class="text-[10px] font-mono text-slate-400">ROI 20d</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="p-2.5 rounded-xl bg-cardbg border border-slate-800 text-center">
+                <div class="text-[10px] text-slate-400">${t('stat_total_dragons')}</div>
+                <div class="font-mono font-extrabold text-base text-white mt-0.5">${totalDragons}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-cardbg border border-usdt/40 text-center">
+                <div class="text-[10px] text-slate-400">${t('stat_total_hourly')}</div>
+                <div class="font-mono font-extrabold text-sm sm:text-base text-usdt mt-0.5">+${totalHourly.toFixed(4)}₮</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-cardbg border border-slate-800 text-center">
+                <div class="text-[10px] text-slate-400">${t('stat_daily_proj')}</div>
+                <div class="font-mono font-extrabold text-sm sm:text-base text-gold mt-0.5">+${totalDaily.toFixed(3)}₮</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              ${branchBreakdown.map(item => `
+                <div class="p-2 rounded-xl bg-cardbg/90 border border-slate-800/90 flex items-center justify-between text-[11px]">
+                  <span class="truncate font-semibold" style="color:${item.branch.color}">${item.branch.icon} ${getBranchShort(item.branch)}</span>
+                  <span class="font-mono font-bold text-white ml-1">${item.count}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <button onclick="closeModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider cursor-pointer">
+          ${t('close_btn')}
+        </button>
+      `;
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function getNavItems() {
+      const user = getCurrentUser();
+      const unreadCount = user ? user.notifications.filter(n => !n.read).length : 0;
+      const items = [
+        { id: 'library', label: t('nav_library'), short: t('nav_library_short'), icon: '🐉' },
+        { id: 'shop', label: t('nav_shop'), short: t('nav_shop_short'), icon: '🏪' },
+        { id: 'lab', label: t('nav_lab'), short: t('nav_lab_short'), icon: '🧬' },
+        { id: 'arena', label: t('nav_arena'), short: t('nav_arena_short'), icon: '⚔️' },
+        { id: 'wallet', label: t('nav_wallet'), short: t('nav_wallet_short'), icon: '💳' },
+        { id: 'notifications', label: t('nav_alerts'), short: t('nav_alerts_short'), icon: '🔔', badge: unreadCount }
+      ];
+      if (isUserAdmin(user)) {
+        const pendingCount = DB.adminRequests.filter(r => r.status === 'pending').length;
+        items.unshift({
+          id: 'admin', label: `${t('nav_admin')} (${pendingCount})`,
+          short: t('nav_admin_short'), icon: '👑', isAdmin: true
+        });
+      }
+      return items;
+    }
+
+    function renderNavigation() {
+      const items = getNavItems();
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = items.map(item => {
+        const active = activeTab === item.id;
+        const baseStyle = item.isAdmin
+          ? (active ? 'bg-gold text-darkbg font-extrabold shadow-lg shadow-gold/25' : 'bg-amber-500/10 text-gold border border-gold/40 hover:bg-amber-500/20')
+          : (active ? 'bg-accent text-darkbg font-extrabold shadow-lg shadow-accent/20' : 'text-slate-300 hover:bg-slate-800/80');
+        return `
+          <button onclick="switchTab('${item.id}')" class="relative px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap cursor-pointer ${baseStyle}">
+            <span>${item.icon}</span><span>${item.label}</span>
+            ${item.badge > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-mythic text-white text-[10px] font-bold">${item.badge > 9 ? '9+' : item.badge}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = items.map(item => {
+        const active = activeTab === item.id;
+        const textCol = item.isAdmin ? (active ? 'text-gold' : 'text-amber-400/70') : (active ? 'text-accent' : 'text-slate-400');
+        return `
+          <button onclick="switchTab('${item.id}')" class="relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition cursor-pointer ${textCol}">
+            <span class="text-lg leading-none mb-1">${item.icon}</span>
+            <span class="text-[10px] font-bold tracking-tight">${item.short}</span>
+            ${item.badge > 0 ? `<span class="absolute top-0 right-1 w-4 h-4 rounded-full bg-mythic text-white text-[9px] font-bold flex items-center justify-center">${item.badge > 9 ? '9+' : item.badge}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      window.activeTab = activeTab;
+      if (tabId === 'notifications') {
+        const user = getCurrentUser();
+        if (user) {
+          user.notifications.forEach(n => n.read = true);
+          saveDB(DB);
+          if (window.FirebaseBridge) window.FirebaseBridge.syncUserToCloud(user);
+        }
+      }
+      renderNavigation();
+      renderCurrentTab();
+    }
+
+    function updateHeaderUI() {
+      const user = getCurrentUser();
+      if (!user) return;
+      document.getElementById('header-username').textContent = `@${user.username}`;
+      document.getElementById('header-balance').textContent = user.balance.toFixed(4);
+      const activeHourly = user.dragons.filter(d => d.status === 'active').reduce((sum, d) => sum + (d.hourlyYield || 0), 0);
+      document.getElementById('header-hourly-rate').textContent = activeHourly.toFixed(4);
+      const mobHr = document.getElementById('mobile-hourly-rate');
+      if (mobHr) mobHr.textContent = activeHourly.toFixed(4);
+      const adminBadge = document.getElementById('admin-badge');
+      if (isUserAdmin(user)) adminBadge.classList.remove('hidden');
+      else adminBadge.classList.add('hidden');
+      applyLanguageToStaticUI();
+      renderNavigation();
+    }
+    window.updateHeaderUI = updateHeaderUI;
+
+    function renderCurrentTab() {
+      const container = document.getElementById('main-content');
+      if (!container) return;
+      if (activeTab === 'library') container.innerHTML = renderLibraryView();
+      else if (activeTab === 'shop') container.innerHTML = renderShopView();
+      else if (activeTab === 'lab') container.innerHTML = renderLabView();
+      else if (activeTab === 'arena') container.innerHTML = renderArenaView();
+      else if (activeTab === 'wallet') container.innerHTML = renderWalletView();
+      else if (activeTab === 'notifications') container.innerHTML = renderNotificationsView();
+      else if (activeTab === 'admin') container.innerHTML = renderAdminView();
+    }
+    window.renderCurrentTab = renderCurrentTab;
+
+    function renderLibraryView() {
+      const user = getCurrentUser();
+      const totalHourly = user.dragons.filter(d => d.status === 'active').reduce((acc, d) => acc + (d.hourlyYield || 0), 0);
+      const totalEarned = user.dragons.reduce((acc, d) => acc + (d.totalEarned || 0), 0);
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+              <div class="text-xs text-slate-400 font-medium">${t('kpi_my_dragons')}</div>
+              <div class="text-2xl font-extrabold text-white mt-1 font-mono">${user.dragons.length}</div>
+              <div class="text-[11px] text-accent mt-1">${t('kpi_active')}: ${user.dragons.filter(d => d.status === 'active').length}</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 border border-usdt/30">
+              <div class="text-xs text-slate-400 font-medium">${t('kpi_hourly')}</div>
+              <div class="text-2xl font-extrabold text-usdt mt-1 font-mono">+${totalHourly.toFixed(4)} <span class="text-xs">USDT</span></div>
+              <div class="text-[11px] text-slate-400 mt-1">≈ ${(totalHourly * 24).toFixed(2)} USDT ${t('kpi_per_day')}</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+              <div class="text-xs text-slate-400 font-medium">${t('kpi_total_earned')}</div>
+              <div class="text-2xl font-extrabold text-gold mt-1 font-mono">${totalEarned.toFixed(3)} <span class="text-xs">USDT</span></div>
+              <div class="text-[11px] text-slate-400 mt-1">${t('kpi_roi_note')}</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800 flex flex-col justify-between">
+              <div class="text-xs text-slate-400 font-medium">${t('kpi_explore')}</div>
+              <div class="flex gap-2 mt-2">
+                <button onclick="switchTab('shop')" class="flex-1 py-2 rounded-xl bg-accent/15 hover:bg-accent/25 text-accent border border-accent/40 text-xs font-bold transition cursor-pointer">${t('btn_branches')}</button>
+                <button onclick="switchTab('lab')" class="flex-1 py-2 rounded-xl bg-epic/15 hover:bg-epic/25 text-purple-300 border border-epic/40 text-xs font-bold transition cursor-pointer">${t('btn_breed')}</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">${t('lib_title')}</h2>
+            <p class="text-xs text-slate-400">${t('lib_sub')}</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${user.dragons.map(dragon => {
+              const species = SPECIES_CATALOG.find(s => s.id === dragon.speciesId) || SPECIES_CATALOG[0];
+              const isGrowing = dragon.status === 'growing';
+              const isRecovering = dragon.status === 'recovering';
+              const hpPct = Math.max(0, Math.min(100, Math.round((dragon.currentHp / dragon.maxHp) * 100)));
+              const equippedAbilities = (dragon.abilities || []).map(abId => SPECIAL_ABILITIES.find(a => a.id === abId)).filter(Boolean);
+
+              return `
+                <div class="glass-panel rounded-2xl p-5 border transition hover:border-slate-600 relative overflow-hidden flex flex-col justify-between" style="border-color: ${species.branch.border}">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${species.branch.badge}">
+                        ${species.branch.icon} ${getBranchName(species.branch)} • Lv.${dragon.level}
+                      </span>
+                      ${isGrowing ? `
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                          ${t('status_growing')} (<span data-countdown="${dragon.readyAt}">${formatRemaining(dragon.readyAt - Date.now())}</span>)
+                        </span>
+                      ` : isRecovering ? `
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                          ${t('status_recovering')} (<span data-countdown="${dragon.readyAt}">${formatRemaining(dragon.readyAt - Date.now())}</span>)
+                        </span>
+                      ` : `
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${t('status_active')}</span>
+                      `}
+                    </div>
+
+                    <div class="flex items-center gap-4 my-2">
+                      <div class="w-28 h-28 rounded-2xl bg-darkbg/90 border border-slate-800 flex items-center justify-center shrink-0">
+                        ${renderDragonSVG(species, "w-24 h-24", isGrowing, dragon.hueShift || 0, isGrowing ? null : dragon.uid)}
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs text-slate-400"><span>${species.element.icon} ${getElementName(species.element)}</span></div>
+                        <h3 class="font-bold text-base text-white truncate mt-0.5">${dragon.nickname}</h3>
+                        <div class="mt-2.5">
+                          <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-400">${t('hp_label')}</span>
+                            <span class="font-mono font-bold text-slate-200">${dragon.currentHp}/${dragon.maxHp}</span>
+                          </div>
+                          <div class="w-full h-2 bg-darkbg rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500 ${isRecovering ? 'bg-rose-500' : 'bg-gradient-to-r from-usdt to-accent'}" style="width: ${hpPct}%"></div>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2.5 text-xs font-mono">
+                          <span class="px-2 py-0.5 rounded bg-slate-800/90 text-amber-300">⚔️ ${dragon.atk}</span>
+                          <span class="px-2 py-0.5 rounded bg-slate-800/90 text-sky-300">🛡️ ${dragon.def}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-3 p-3 rounded-xl bg-darkbg/80 border border-slate-800/90 flex items-center justify-between text-xs">
+                      <div>
+                        <span class="text-slate-400 block text-[10px] uppercase">${t('prod_usdt')}</span>
+                        ${dragon.hourlyYield > 0 ? (isRecovering || isGrowing ? `<span class="text-rose-400 font-bold">${t('prod_paused')}</span>` : `<span class="text-usdt font-mono font-bold">+${dragon.hourlyYield.toFixed(4)} USDT/h</span>`) : `<span class="text-slate-400 font-semibold">${t('prod_gift')}</span>`}
+                      </div>
+                      <div class="text-right">
+                        <span class="text-slate-400 block text-[10px] uppercase">${t('accumulated')}</span>
+                        <span class="font-mono font-bold text-white">${(dragon.totalEarned || 0).toFixed(3)} USDT</span>
+                      </div>
+                    </div>
+
+                    <div class="mt-3">
+                      <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+                        <span>${t('abilities_label')} (${equippedAbilities.length}/3)</span>
+                        <button onclick="openEquipAbilityModal('${dragon.uid}')" class="text-accent hover:underline font-semibold cursor-pointer">${t('equip_btn')}</button>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5 min-h-[24px]">
+                        ${equippedAbilities.length > 0 ? equippedAbilities.map(ab => `<span class="px-2 py-0.5 rounded-lg bg-epic/20 border border-epic/40 text-purple-200 text-[11px] font-medium">✨ ${ab.name} (+${ab.damageBonus})</span>`).join('') : `<span class="text-[11px] text-slate-500 italic">${t('no_abilities')}</span>`}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 pt-3 border-t border-slate-800/80 flex gap-2">
+                    ${isRecovering ? `
+                      <div class="w-full py-2 px-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-between">
+                        <span>${t('recovering_6h')}</span>
+                        <span class="font-mono" data-countdown="${dragon.readyAt}">${formatRemaining(dragon.readyAt - Date.now())}</span>
+                      </div>
+                    ` : isGrowing ? `
+                      <div class="w-full py-2 px-3 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-bold flex items-center justify-between">
+                        <span>${t('incubating_5h')}</span>
+                        <span class="font-mono" data-countdown="${dragon.readyAt}">${formatRemaining(dragon.readyAt - Date.now())}</span>
+                      </div>
+                    ` : `
+                      <button onclick="startBattleWithDragon('${dragon.uid}')" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-usdt to-accent text-darkbg font-extrabold text-xs uppercase tracking-wider hover:opacity-95 transition cursor-pointer">${t('battle_1usdt')}</button>
+                      <button onclick="selectForBreeding('${dragon.uid}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 text-xs font-bold transition cursor-pointer">🧬</button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openEquipAbilityModal(dragonUid) {
+      const user = getCurrentUser();
+      const dragon = user.dragons.find(d => d.uid === dragonUid);
+      if (!dragon) return;
+      const modal = document.getElementById('modal-content');
+      const overlay = document.getElementById('modal-overlay');
+      overlay.setAttribute('data-modal-type', 'abilities');
+
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-lg font-bold text-white">${t('modal_abilities_title')} ${dragon.nickname}</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">✕</button>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">${t('modal_abilities_desc')}</p>
+        <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+          ${SPECIAL_ABILITIES.map(ab => {
+            const isOwned = (user.ownedAbilities || []).includes(ab.id);
+            const isEquipped = (dragon.abilities || []).includes(ab.id);
+            return `
+              <div class="p-3 rounded-xl bg-darkbg border ${isEquipped ? 'border-accent' : 'border-slate-800'} flex items-center justify-between gap-3">
+                <div>
+                  <div class="font-bold text-sm text-white flex items-center gap-2">
+                    <span>✨ ${ab.name}</span><span class="text-xs font-mono text-gold">${ab.price} USDT</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${ab.desc}</p>
+                  <div class="text-[11px] text-cyan-300 font-mono mt-1">+${ab.damageBonus} DMG • +${ab.defenseBonus} DEF</div>
+                </div>
+                <div>
+                  ${isEquipped
+                    ? `<button onclick="toggleEquipAbility('${dragon.uid}', '${ab.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold cursor-pointer">${t('unequip_btn')}</button>`
+                    : isOwned
+                    ? `<button onclick="toggleEquipAbility('${dragon.uid}', '${ab.id}')" class="px-3 py-1.5 rounded-lg bg-accent text-darkbg text-xs font-extrabold cursor-pointer">${t('equip_action')}</button>`
+                    : `<button onclick="buyAbility('${ab.id}', '${dragon.uid}')" class="px-3 py-1.5 rounded-lg bg-gold text-darkbg text-xs font-extrabold cursor-pointer">${t('buy_btn')} ${ab.price}₮</button>`}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function toggleEquipAbility(dragonUid, abilityId) {
+      const user = getCurrentUser();
+      const dragon = user.dragons.find(d => d.uid === dragonUid);
+      if (!dragon) return;
+      dragon.abilities = dragon.abilities || [];
+      if (dragon.abilities.includes(abilityId)) dragon.abilities = dragon.abilities.filter(id => id !== abilityId);
+      else {
+        if (dragon.abilities.length >= 3) { showToast("Máximo 3 habilidades por dragón.", "error"); return; }
+        dragon.abilities.push(abilityId);
+      }
+      saveDB(DB);
+      if (window.FirebaseBridge) window.FirebaseBridge.syncUserToCloud(user);
+      openEquipAbilityModal(dragonUid);
+      renderCurrentTab();
+    }
+
+    function renderShopView() {
+      const user = getCurrentUser();
+      const currentBranch = BRANCHES.find(b => b.id === shopSelectedBranch) || BRANCHES[0];
+      let branchSpecies = SPECIES_CATALOG.filter(s => s.price > 0 && s.branch.id === currentBranch.id);
+      if (shopSearchQuery.trim() !== '') {
+        const q = shopSearchQuery.toLowerCase();
+        branchSpecies = branchSpecies.filter(s => s.name.toLowerCase().includes(q) || getElementName(s.element).toLowerCase().includes(q));
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel p-4 rounded-2xl border border-slate-800">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white">${t('shop_title')}</h2>
+              <p class="text-xs text-slate-400">${t('shop_sub')}</p>
+            </div>
+            <div class="flex bg-darkbg p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
+              <button onclick="shopSubTab='dragons'; renderCurrentTab();" class="px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${shopSubTab === 'dragons' ? 'bg-accent text-darkbg' : 'text-slate-400 hover:text-white'}">${t('tab_6branches')}</button>
+              <button onclick="shopSubTab='abilities'; renderCurrentTab();" class="px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${shopSubTab === 'abilities' ? 'bg-epic text-white' : 'text-slate-400 hover:text-white'}">${t('tab_abilities')}</button>
+            </div>
+          </div>
+
+          ${shopSubTab === 'dragons' ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              ${BRANCHES.map(br => {
+                const isSelected = br.id === currentBranch.id;
+                return `
+                  <button onclick="shopSelectedBranch='${br.id}'; shopSearchQuery=''; renderCurrentTab();"
+                    class="p-3 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between ${isSelected ? 'bg-slate-800/95 shadow-lg scale-[1.02]' : 'bg-cardbg/70 border-slate-800 hover:border-slate-700'}"
+                    style="${isSelected ? `border-color:${br.color}; box-shadow: 0 0 18px ${br.border}` : ''}">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xl">${br.icon}</span>
+                      <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-darkbg text-slate-300">${t('species_count')}</span>
+                    </div>
+                    <div class="mt-2">
+                      <div class="font-bold text-xs text-white truncate">${getBranchShort(br)}</div>
+                      <div class="text-[10px] font-mono mt-0.5 truncate" style="color:${br.color}">${br.priceRange}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 border flex flex-col md:flex-row md:items-center justify-between gap-3" style="border-color: ${currentBranch.border}">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">${currentBranch.icon}</span>
+                  <h3 class="font-display text-lg font-bold text-white">${getBranchName(currentBranch)}</h3>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${currentBranch.badge}">${currentBranch.priceRange}</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${getBranchDesc(currentBranch)}</p>
+              </div>
+              <input type="text" value="${shopSearchQuery}" oninput="shopSearchQuery=this.value; renderCurrentTab();"
+                placeholder="${t('filter_placeholder')} ${getBranchName(currentBranch)}..."
+                class="min-w-[230px] bg-darkbg border border-slate-700 focus:border-accent rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${branchSpecies.map(sp => `
+                <div class="glass-panel rounded-2xl p-4 border hover:translate-y-[-2px] transition flex flex-col justify-between" style="border-color: ${sp.branch.border}">
+                  <div>
+                    <div class="flex items-center justify-between gap-1 mb-2">
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${sp.branch.badge}">${getBranchShort(sp.branch)}</span>
+                      <span class="text-xs text-slate-400">${sp.element.icon} ${getElementName(sp.element)}</span>
+                    </div>
+                    <div class="h-32 rounded-xl bg-darkbg/90 border border-slate-800/80 flex items-center justify-center my-2 relative">
+                      ${renderDragonSVG(sp, "w-28 h-28", false, 0, sp.id)}
+                      <span class="absolute bottom-1.5 right-2 text-[10px] font-mono text-slate-500">#${sp.index}</span>
+                      <span class="absolute top-1.5 left-2 text-[9px] text-slate-500">${t('touch_hint')}</span>
+                    </div>
+                    <h3 class="font-bold text-sm text-white truncate">${sp.name}</h3>
+                    <div class="grid grid-cols-3 gap-1 mt-2 text-center text-[11px] font-mono bg-darkbg/70 p-1.5 rounded-lg border border-slate-800/80">
+                      <div><span class="text-slate-500 block text-[9px]">HP</span><strong class="text-slate-200">${sp.hp}</strong></div>
+                      <div><span class="text-slate-500 block text-[9px]">ATK</span><strong class="text-amber-300">${sp.atk}</strong></div>
+                      <div><span class="text-slate-500 block text-[9px]">DEF</span><strong class="text-sky-300">${sp.def}</strong></div>
+                    </div>
+                    <div class="mt-2.5 space-y-1 text-xs">
+                      <div class="flex justify-between"><span class="text-slate-400">${t('yield_hour')}</span><span class="font-mono font-bold text-usdt">+${sp.hourlyYield.toFixed(4)} ₮</span></div>
+                      <div class="flex justify-between"><span class="text-slate-400">${t('yield_day')}</span><span class="font-mono text-slate-200">+${(sp.hourlyYield * 24).toFixed(3)} ₮</span></div>
+                      <div class="flex justify-between"><span class="text-slate-400">${t('roi_100')}</span><span class="text-gold font-semibold">${t('days_20')}</span></div>
+                    </div>
+                  </div>
+                  <button onclick="buyDragon('${sp.id}')" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-usdt to-accent text-darkbg font-extrabold text-xs uppercase tracking-wider shadow-md hover:opacity-95 active:scale-[0.98] transition cursor-pointer">
+                    ${t('acquire_btn')} • ${sp.price.toLocaleString('en-US', { minimumFractionDigits: sp.price < 10 ? 2 : 0 })} USDT
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${SPECIAL_ABILITIES.map(ab => {
+                const el = ELEMENTS.find(e => e.id === ab.element) || ELEMENTS[0];
+                const owned = (user.ownedAbilities || []).includes(ab.id);
+                return `
+                  <div class="glass-panel rounded-2xl p-5 border border-epic/30 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-xl bg-epic/20 border border-epic/40 flex items-center justify-center text-xl">${el.icon}</span>
+                        <span class="font-mono font-extrabold text-base text-gold">${ab.price.toFixed(2)} USDT</span>
+                      </div>
+                      <h3 class="font-bold text-base text-white">${ab.name}</h3>
+                      <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${ab.desc}</p>
+                      <div class="mt-3 p-2.5 rounded-xl bg-darkbg border border-slate-800 space-y-1 text-xs font-mono">
+                        <div class="flex justify-between"><span class="text-slate-400">${t('power_dmg')}</span><span class="text-rose-400 font-bold">+${ab.damageBonus} DMG</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">${t('extra_shield')}</span><span class="text-sky-400 font-bold">+${ab.defenseBonus} DEF</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">${t('breed_inherit')}</span><span class="text-emerald-400 font-bold">${t('yes')}</span></div>
+                      </div>
+                    </div>
+                    <button onclick="buyAbility('${ab.id}')" class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition cursor-pointer ${owned ? 'bg-slate-800 text-accent border border-accent/40' : 'bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-lg shadow-purple-500/20'}">
+                      ${owned ? t('unlocked_buy') : `${t('buy_btn')} • ${ab.price} USDT`}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function buyDragon(speciesId) {
+      const user = getCurrentUser();
+      const species = SPECIES_CATALOG.find(s => s.id === speciesId);
+      if (!species) return;
+      if (user.balance < species.price) {
+        showToast(`Saldo insuficiente (${species.price} USDT requeridos). Recarga en Wallet.`, "error");
+        switchTab('wallet');
+        return;
+      }
+      user.balance = Number((user.balance - species.price).toFixed(6));
+      user.dragons.push(createDragonInstance(species, species.name, 'active', 0, [], 0));
+      addNotification(user, '🐉 Nuevo Dragón Adquirido', `Has comprado a ${species.name} (${getBranchName(species.branch)}) por ${species.price} USDT. Genera +${species.hourlyYield.toFixed(4)} USDT/h.`, 'success');
+      saveDB(DB);
+      if (window.FirebaseBridge) window.FirebaseBridge.syncUserToCloud(user);
+      updateHeaderUI();
+      showToast(`🐉 ¡${species.name} se unió a tu santuario!`, "success");
+      switchTab('library');
+    }
+
+    function buyAbility(abilityId, autoEquipDragonUid = null) {
+      const user = getCurrentUser();
+      const ab = SPECIAL_ABILITIES.find(a => a.id === abilityId);
+      if (!ab) return;
+      if (user.balance < ab.price) {
+        showToast(`Saldo insuficiente (${ab.price} USDT requeridos).`, "error");
+        return;
+      }
+      user.balance = Number((user.balance - ab.price).toFixed(6));
+      user.ownedAbilities = user.ownedAbilities || [];
+      if (!user.ownedAbilities.includes(ab.id)) user.ownedAbilities.push(ab.id);
+      if (autoEquipDragonUid) {
+        const drg = user.dragons.find(d => d.uid === autoEquipDragonUid);
+        if (drg && (drg.abilities || []).length < 3 && !drg.abilities.includes(ab.id)) drg.abilities.push(ab.id);
+      }
+      addNotification(user, '✨ Habilidad Especial Adquirida', `Has adquirido "${ab.name}" por ${ab.price} USDT.`, 'success');
+      saveDB(DB);
+      if (window.FirebaseBridge) window.FirebaseBridge.syncUserToCloud(user);
+      updateHeaderUI();
+      showToast(`✨ Habilidad "${ab.name}" desbloqueada`, "success");
+      if (autoEquipDragonUid) openEquipAbilityModal(autoEquipDragonUid);
+      else renderCurrentTab();
+    }
+
+    function selectForBreeding(dragonUid) {
+      if (!breedParentA || breedParentA === dragonUid) breedParentA = dragonUid;
+      else breedParentB = dragonUid;
+      switchTab('lab');
+    }
+
+    function toggleBreedSelect(dragonUid) {
+      if (breedParentA === dragonUid) breedParentA = null;
+      else if (breedParentB === dragonUid) breedParentB = null;
+      else if (!breedParentA) breedParentA = dragonUid;
+      else breedParentB = dragonUid;
+      renderCurrentTab();
+    }
+
+    function renderLabView() {
+      const user = getCurrentUser();
+      const eligibleDragons = user.dragons.filter(d => d.status === 'active');
+      const growingDragons = user.dragons.filter(d => d.status === 'growing');
+      const dA = eligibleDragons.find(d => d.uid === breedParentA) || null;
+      const dB = eligibleDragons.find(d => d.uid === breedParentB) || null;
+      const spA = dA ? SPECIES_CATALOG.find(s => s.id === dA.speciesId) : null;
+      const spB = dB ? SPECIES_CATALOG.find(s => s.id === dB.speciesId) : null;
+
+      return `
+        <div class="space-y-6">
+          <div class="glass-panel rounded-2xl p-5 border border-epic/30">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white">${t('lab_title')}</h2>
+                <p class="text-xs text-slate-400 mt-1">${t('lab_sub')}</p>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-darkbg border border-slate-800 text-xs text-slate-300 shrink-0">
+                ${t('incubation_lbl')} <strong class="text-accent font-mono">05:00:00</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center mt-6">
+              <div class="p-4 rounded-2xl bg-darkbg/90 border ${dA ? 'border-accent/60' : 'border-dashed border-slate-700'} text-center">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">${t('parent_alpha')}</span>
+                ${dA ? `
+                  <div class="my-3 flex justify-center">${renderDragonSVG(spA, "w-24 h-24", false, dA.hueShift, dA.uid)}</div>
+                  <div class="font-bold text-sm text-white">${dA.nickname}</div>
+                  <div class="text-xs text-accent mt-0.5">${getBranchName(spA.branch)}</div>
+                  <button onclick="breedParentA=null; renderCurrentTab();" class="mt-2 text-[11px] text-rose-400 hover:underline cursor-pointer">${t('remove_btn')}</button>
+                ` : `<div class="h-28 flex items-center justify-center text-slate-600 text-3xl">🐉</div><p class="text-xs text-slate-500">${t('select_first')}</p>`}
+              </div>
+
+              <div class="flex flex-col items-center justify-center text-center p-4">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-epic to-accent flex items-center justify-center text-2xl shadow-lg shadow-epic/30 mb-3">🧬</div>
+                ${dA && dB ? `
+                  <div class="text-xs text-slate-300 mb-3 space-y-1">
+                    <div>${t('evo_chance')} <strong class="text-gold">48%</strong></div>
+                    <div>${t('inheritable_skills')} <strong class="text-purple-300">${new Set([...(dA.abilities||[]), ...(dB.abilities||[])]).size}</strong></div>
+                  </div>
+                  <button onclick="executeBreeding()" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-epic to-pink-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-epic/30 hover:opacity-95 active:scale-95 transition cursor-pointer">${t('breed_cta')}</button>
+                ` : `<p class="text-xs text-slate-400">${t('choose_2_hint')}</p>`}
+              </div>
+
+              <div class="p-4 rounded-2xl bg-darkbg/90 border ${dB ? 'border-epic/60' : 'border-dashed border-slate-700'} text-center">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">${t('parent_omega')}</span>
+                ${dB ? `
+                  <div class="my-3 flex justify-center">${renderDragonSVG(spB, "w-24 h-24", false, dB.hueShift, dB.uid)}</div>
+                  <div class="font-bold text-sm text-white">${dB.nickname}</div>
+                  <div class="text-xs text-purple-300 mt-0.5">${getBranchName(spB.branch)}</div>
+                  <button onclick="breedParentB=null; renderCurrentTab();" class="mt-2 text-[11px] text-rose-400 hover:underline cursor-pointer">${t('remove_btn')}</button>
+                ` : `<div class="h-28 flex items-center justify-center text-slate-600 text-3xl">🐲</div><p class="text-xs text-slate-500">${t('select_second')}</p>`}
+              </div>
+            </div>
+          </div>
+
+          ${growingDragons.length > 0 ? `
+            <div class="glass-panel rounded-2xl p-5 border border-purple-500/40">
+              <h3 class="font-display text-lg font-bold text-white mb-3">${t('incubator_title')}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${growingDragons.map(g => {
+                  const sp = SPECIES_CATALOG.find(s => s.id === g.speciesId) || SPECIES_CATALOG[0];
+                  const rem = Math.max(0, g.readyAt - Date.now());
+                  const pct = Math.min(100, Math.max(5, 100 - (rem / BREED_DURATION_MS) * 100));
+                  return `
+                    <div class="p-4 rounded-xl bg-darkbg border border-purple-500/30 flex items-center gap-3">
+                      <div class="w-16 h-16 shrink-0">${renderDragonSVG(sp, "w-16 h-16", true)}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="font-bold text-sm text-white truncate">${g.nickname}</div>
+                        <div class="text-[11px] text-purple-300">${getBranchName(sp.branch)} • +${g.hourlyYield.toFixed(4)} ₮/h</div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-2">
+                          <div class="h-full bg-gradient-to-r from-purple-500 to-accent" style="width:${pct}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between mt-1.5 text-[11px]">
+                          <span class="text-slate-400">${t('time_left')}</span>
+                          <span class="font-mono font-bold text-accent" data-countdown="${g.readyAt}">${formatRemaining(rem)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div>
+            <h3 class="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">${t('available_breed')}</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              ${eligibleDragons.map(drg => {
+                const sp = SPECIES_CATALOG.find(s => s.id === drg.speciesId) || SPECIES_CATALOG[0];
+                const isSelected = drg.uid === breedParentA || drg.uid === breedParentB;
+                return `
+                  <div onclick="toggleBreedSelect('${drg.uid}')" class="p-3 rounded-xl bg-cardbg border cursor-pointer transition ${isSelected ? 'border-accent ring-2 ring-accent/30' : 'border-slate-800 hover:border-slate-600'}">
+                    <div class="flex justify-center">${renderDragonSVG(sp, "w-16 h-16", false, drg.hueShift)}</div>
+                    <div class="font-bold text-xs text-white truncate text-center mt-1">${drg.nickname}</div>
+                    <div class="text-[10px] text-center mt-0.5" style="color:${sp.branch.color}">${getBranchShort(sp.branch)}</div>
+                    <div class="text-[10px] text-center text-slate-400 mt-1">${t('skills_count')} ${(drg.abilities||[]).length}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function executeBreeding() {
+      const user = getCurrentUser();
+      const dA = user.dragons.find(d => d.uid === breedParentA && d.status === 'active');
+      const dB = user.dragons.find(d => d.uid === breedParentB && d.status === 'active');
+      if (!dA || !dB || dA.uid === dB.uid) return;
+
+      const spA = SPECIES_CATALOG.find(s => s.id === dA.speciesId) || SPECIES_CATALOG[0];
+      const spB = SPECIES_CATALOG.find(s => s.id === dB.speciesId) || SPECIES_CATALOG[0];
+      const maxBranchNum = Math.max(spA.branch.num, spB.branch.num);
+      const evolved = Math.random() < 0.48;
+      const targetBranch = BRANCHES.find(b => b.num === (evolved ? Math.min(6, maxBranchNum + 1) : maxBranchNum)) || BRANCHES[0];
+      const candidates = SPECIES_CATALOG.filter(s => s.price > 0 && s.branch.id === targetBranch.id);
+      const childSpecies = candidates[Math.floor(Math.random() * candidates.length)] || SPECIES_CATALOG[1];
+      const parentPool = Array.from(new Set([...(dA.abilities || []), ...(dB.abilities || [])]));
+      const inherited = parentPool.filter(() => Math.random() < 0.65).slice(0, 3);
+      const hueShift = Math.floor(Math.random() * 50) - 25;
+      const readyAt = Date.now() + BREED_DURATION_MS;
+
+      const babyDragon = createDragonInstance(childSpecies, `${childSpecies.name} (Cría)`, 'growing', readyAt, inherited, hueShift);
+      user.dragons.push(babyDragon);
+      breedParentA = null;
+      breedParentB = null;
+
+      addNotification(user, '🧬 Cruce Iniciado en Laboratorio', `Has cruzado a ${dA.nickname} y ${dB.nickname}. Nacerá ${babyDragon.nickname} (${getBranchName(targetBranch)}) en 5 horas.`, 'info');
+      saveDB(DB);
+      if (window.FirebaseBridge) window.FirebaseBridge.syncUserToCloud(user);
+      showToast(`🥚 Huevo incubando (5 horas en tiempo real)`, "success");
+      renderCurrentTab();
+    }
+
+    function renderArenaView() {
+      const user = getCurrentUser();
+      const canBattle = user.balance >= 1.0;
+      const activeDragons = user.dragons.filter(d => d.status === 'active');
+
+      if (!battleState) {
+        return `
+          <div class="space-y-6">
+            <div class="glass-panel rounded-2xl p-6 border border-accent/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-extrabold uppercase tracking-wider">${t('arena_live_badge')}</span>
+                <h2 class="font-display text-2xl font-bold text-white mt-1.5">${t('arena_title')}</h2>
+                <p class="text-xs text-slate-400 mt-1">${t('arena_sub')}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-darkbg border ${canBattle ? 'border-usdt/50' : 'border-rose-500/50'} text-right shrink-0">
+                <div class="text-[11px] text-slate-400">${t('your_balance')}</div>
+                <div class="font-mono font-extrabold text-xl text-white">${user.balance.toFixed(2)} USDT</div>
+                <div class="text-[11px] font-bold mt-0.5 ${canBattle ? 'text-usdt' : 'text-rose-400'}">${canBattle ? t('ready_fight') : t('need_1usdt')}</div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">${t('choose_champ')}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${activeDragons.map(drg => {
+                  const sp = SPECIES_CATALOG.find(s => s.id === drg.speciesId) || SPECIES_CATALOG[0];
+                  return `
+                    <div class="glass-panel rounded-2xl p-4 border border-slate-800 hover:border-accent/50 transition flex flex-col justify-between">
+                      <div class="flex items-center gap-3">
+                        <div class="w-20 h-20 rounded-xl bg-darkbg flex items-center justify-center shrink-0">
+                          ${renderDragonSVG(sp, "w-16 h-16", false, drg.hueShift, drg.uid)}
+                        </div>
+                        <div class="min-w-0">
+                          <span class="text-[10px] font-bold uppercase ${sp.branch.badge} px-2 py-0.5 rounded">${getBranchShort(sp.branch)}</span>
+                          <h4 class="font-bold text-sm text-white truncate mt-1">${drg.nickname}</h4>
+                          <div class="text-xs font-mono text-slate-300 mt-1">HP ${drg.maxHp} • ATK ${drg.atk} • DEF ${drg.def}</div>
+                          <div class="text-[11px] text-purple-300 mt-0.5">${t('skills_count')} ${(drg.abilities||[]).length}</div>
+                        </div>
+                      </div>
+                      <button onclick="startBattleWithDragon('${drg.uid}')" ${!canBattle ? 'disabled' : ''}
+                        class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition cursor-pointer ${canBattle ? 'bg-gradient-to-r from-rose-600 to-amber-500 text-white shadow-lg shadow-rose-600/20 hover:opacity-95' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                        ${canBattle ? `⚔️ ${t('fight_btn')} (${drg.nickname})` : t('need_1usdt')}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const b = battleState;
+      const pHpPct = Math.max(0, Math.round((b.playerHp / b.playerMaxHp) * 100));
+      const eHpPct = Math.max(0, Math.round((b.enemyHp / b.enemyMaxHp) * 100));
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-5">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 border border-accent/40 relative overflow-hidden">
+            <div class="flex items-center justify-between text-xs mb-6">
+              <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 font-bold border border-rose-500/40">${t('duel_live')}</span>
+              <span class="font-mono text-accent font-bold">${t('energy_lbl')} ${b.energy}/100</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+              <div class="p-4 rounded-2xl bg-darkbg/90 border border-slate-800 relative">
+                <div id="player-dmg-anchor" class="absolute top-2 right-4 font-mono font-black text-xl pointer-events-none"></div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-white">@${getCurrentUser().username}</span>
+                  ${b.playerShield ? `<span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">${t('shield_active')}</span>` : ''}
+                </div>
+                <div class="text-xs text-accent mb-2">${b.playerSpecies.name} (ATK ${b.playerAtk})</div>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+                  <div class="h-full bg-gradient-to-r from-usdt to-accent transition-all duration-300" style="width:${pHpPct}%"></div>
+                </div>
+                <div class="text-right font-mono text-xs font-bold text-slate-300 mb-2">${b.playerHp} / ${b.playerMaxHp} HP</div>
+                <div class="flex justify-center py-2"><div id="arena-player-sprite">${renderDragonSVG(b.playerSpecies, "w-28 h-28")}</div></div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-darkbg/90 border border-slate-800 relative">
+                <div id="enemy-dmg-anchor" class="absolute top-2 right-4 font-mono font-black text-xl pointer-events-none"></div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-rose-300">@${b.rivalUser}</span>
+                  ${b.enemyShield ? `<span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">${t('shield_active')}</span>` : ''}
+                </div>
+                <div class="text-xs text-slate-400 mb-2">${b.enemySpecies.name} (ATK ${b.enemyAtk})</div>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+                  <div class="h-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-300" style="width:${eHpPct}%"></div>
+                </div>
+                <div class="text-right font-mono text-xs font-bold text-slate-300 mb-2">${b.enemyHp} / ${b.enemyMaxHp} HP</div>
+                <div class="flex justify-center py-2"><div id="arena-enemy-sprite" style="transform: scaleX(-1);">${renderDragonSVG(b.enemySpecies, "w-28 h-28")}</div></div>
+              </div>
+            </div>
+
+            ${b.finished ? `
+              <div class="mt-6 p-5 rounded-2xl text-center border ${b.winner === 'player' ? 'bg-emerald-950/50 border-usdt' : 'bg-rose-950/50 border-rose-500'}">
+                <h3 class="font-display text-2xl font-black ${b.winner === 'player' ? 'text-usdt' : 'text-rose-400'}">${b.winner === 'player' ? t('victory_title') : t('defeat_title')}</h3>
+                <p class="text-xs text-slate-300 mt-1">${b.winner === 'player' ? t('victory_desc') : t('defeat_desc')}</p>
+                <button onclick="battleState=null; window.battleState=null; renderCurrentTab();" class="mt-4 px-6 py-2.5 rounded-xl bg-white text-darkbg font-extrabold text-xs uppercase tracking-wider cursor-pointer">${t('back_coliseum')}</button>
+              </div>
+            ` : `
+              <div class="mt-6 space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  <button onclick="battleAction('attack')" ${b.turn !== 'player' ? 'disabled' : ''} class="py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-darkbg font-extrabold text-xs uppercase tracking-wider disabled:opacity-40 cursor-pointer">${t('btn_attack')}</button>
+                  <button onclick="battleAction('defend')" ${b.turn !== 'player' ? 'disabled' : ''} class="py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs uppercase tracking-wider disabled:opacity-40 cursor-pointer">${t('btn_defend')}</button>
+                  <button onclick="battleAction('branch_power')" ${b.turn !== 'player' || b.energy < 50 ? 'disabled' : ''} class="col-span-2 sm:col-span-1 py-3 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-purple-600 text-white font-extrabold text-xs uppercase tracking-wider disabled:opacity-40 cursor-pointer">${t('btn_power')} ${getBranchShort(b.playerSpecies.branch)} (50⚡)</button>
+                </div>
+                ${b.playerAbilities.length > 0 ? `
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    ${b.playerAbilities.map(ab => `<button onclick="battleAction('ability', '${ab.id}')" ${b.turn !== 'player' || b.energy < 40 ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-epic/25 hover:bg-epic/40 border border-epic/50 text-purple-200 text-xs font-bold disabled:opacity-40 cursor-pointer">✨ ${ab.name} (+${ab.damageBonus} DMG • 40⚡)</button>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `}
+
+            <div class="mt-5 p-3.5 rounded-2xl bg-darkbg/90 border border-slate-800 max-h-32 overflow-y-auto space-y-1 text-xs font-mono text-slate-300">
+              ${b.logs.map(l => `<div>${l}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function startBattleWithDragon(dragonUid) {
+      const user = getCurrentUser();
+      if (user.balance < 1.0) {
+        showToast("Necesitas al menos 1.00 USDT de saldo para entrar a la Arena.", "error");
+        switchTab('wallet');
+        return;
+      }
+      const playerDragon = user.dragons.find(d => d.uid === dragonUid && d.status === 'active');
+      if (!playerDragon) return;
+
+      const playerSpecies = SPECIES_CATALOG.find(s => s.id === playerDragon.speciesId) || SPECIES_CATALOG[0];
+      const playerAbilities = (playerDragon.abilities || []).map(id => SPECIAL_ABILITIES.find(a => a.id === id)).filter(Boolean);
+
+      let cloudRoom = null;
+      if (window.FirebaseBridge) {
+        cloudRoom = await window.FirebaseBridge.findOrCreatePvPRoom(user, playerDragon, playerSpecies, playerAbilities);
+      }
+
+      if (cloudRoom) {
+        battleState = cloudRoom;
+      } else {
+        const rivals = SPECIES_CATALOG.filter(s => Math.abs(s.atk - playerDragon.atk) <= Math.max(15, playerDragon.atk * 0.25));
+        const enemySpecies = rivals[Math.floor(Math.random() * rivals.length)] || playerSpecies;
+        const rivalNames = ["CryptoValkyrie", "DracoLord_99", "SatoshiWyrm", "TronKnight", "ShadowTamer", "AetherKing"];
+        const rivalUser = rivalNames[Math.floor(Math.random() * rivalNames.length)];
+
+        battleState = {
+          roomId: null, role: 'solo', dragonUid: playerDragon.uid, playerSpecies,
+          playerMaxHp: playerDragon.maxHp, playerHp: playerDragon.maxHp,
+          playerAtk: playerDragon.atk, playerDef: playerDragon.def,
+          playerAbilities, playerShield: false, energy: 100, rivalUser, enemySpecies,
+          enemyMaxHp: enemySpecies.hp, enemyHp: enemySpecies.hp,
+          enemyAtk: enemySpecies.atk, enemyDef: enemySpecies.def,
+          enemyShield: false, turn: 'player', finished: false, winner: null,
+          logs: [`⚔️ ¡Duelo iniciado contra @${rivalUser} (${enemySpecies.name})! Apuesta: 1.00 USDT.`]
+        };
+      }
+
+      window.battleState = battleState;
+      activeTab = 'arena';
+      window.activeTab = activeTab;
+      renderNavigation();
+      renderCurrentTab();
+    }
+
+    function showDamagePopup(target, text, colorClass = "text-rose-400") {
+      const anchor = document.getElementById(target === 'enemy' ? 'enemy-dmg-anchor' : 'player-dmg-anchor');
+      if (!anchor) return;
+      anchor.innerHTML = `<span class="dmg-popup inline-block ${colorClass}">${text}</span>`;
+    }
+
+    function battleAction(type, abilityId = null) {
+      if (!battleState || battleState.finished || battleState.turn !== 'player') return;
+      const b = battleState;
+      let dmg = 0;
+      let logMsg = "";
+      let summary = "ataca";
+
+      if (type === 'attack') {
+        const raw = b.playerAtk * (0.9 + Math.random() * 0.3) - b.enemyDef * 0.25;
+        dmg = Math.max(10, Math.round(b.enemyShield ? raw * 0.5 : raw));
+        b.enemyShield = false;
+        b.energy = Math.min(100, b.energy + 15);
+        logMsg = `⚔️ Tu dragón ataca e inflige ${dmg} de daño.`;
+      } else if (type === 'defend') {
+        b.playerShield = true;
+        b.energy = Math.min(100, b.energy + 35);
+        logMsg = `🛡️ Postura defensiva activada (+35% Energía, daño recibido reducido).`;
+        summary = "levanta un escudo";
+      } else if (type === 'branch_power') {
+        if (b.energy < 50) return;
+        b.energy -= 50;
+        const mult = 1.45 + (b.playerSpecies.branch.num * 0.12);
+        dmg = Math.max(20, Math.round(b.playerAtk * mult));
+        b.enemyShield = false;
+        logMsg = `🔥 ¡Poder de ${getBranchName(b.playerSpecies.branch)}! Impacto crítico de ${dmg} DMG.`;
+        summary = `usa ${getBranchName(b.playerSpecies.branch)}`;
+      } else if (type === 'ability') {
+        if (b.energy < 40) return;
+        const ab = b.playerAbilities.find(a => a.id === abilityId);
+        if (!ab) return;
+        b.energy -= 40;
+        dmg = Math.max(22, Math.round(b.playerAtk * 1.15 + ab.damageBonus));
+        b.enemyShield = false;
+        logMsg = `✨ ¡Usas "${ab.name}" e infliges ${dmg} de daño elemental!`;
+        summary = `lanza ${ab.name}`;
+      }
+
+      b.logs.unshift(logMsg);
+      if (dmg > 0) {
+        const pSprite = document.getElementById('arena-player-sprite');
+        const eSprite = document.getElementById('arena-enemy-sprite');
+        if (pSprite) { pSprite.classList.remove('lunge-player'); void pSprite.offsetWidth; pSprite.classList.add('lunge-player'); }
+        if (eSprite) { eSprite.classList.remove('hit-flash'); void eSprite.offsetWidth; eSprite.classList.add('hit-flash'); }
+        b.enemyHp = Math.max(0, b.enemyHp - dmg);
+        audioEngine.playDragonRoar(b.playerSpecies.element.id);
+      }
+
+      if (b.roomId && window.FirebaseBridge) {
+        window.FirebaseBridge.pushBattleActionToRoom(b.roomId, b.role, dmg, summary);
+      }
+
+      if (b.enemyHp <= 0) { concludeBattle('player'); return; }
+
+      b.turn = 'enemy';
+      renderCurrentTab();
+      if (dmg > 0) showDamagePopup('enemy', `-${dmg}`, 'text-amber-300');
+
+      if (!b.roomId || b.waitingForRealPlayer) {
+        setTimeout(() => {
+          if (!battleState || battleState.finished) return;
+          const enemyRoll = Math.random();
+          let eDmg = 0;
+          if (enemyRoll < 0.22) {
+            b.enemyShield = true;
+            b.logs.unshift(`🛡️ @${b.rivalUser} levanta un escudo elemental.`);
+          } else {
+            const powerMult = enemyRoll > 0.78 ? 1.35 : 1.0;
+            const rawEDmg = b.enemyAtk * powerMult * (0.9 + Math.random() * 0.25) - b.playerDef * 0.25;
+            eDmg = Math.max(8, Math.round(b.playerShield ? rawEDmg * 0.45 : rawEDmg));
+            b.playerShield = false;
+            b.playerHp = Math.max(0, b.playerHp - eDmg);
+            b.logs.unshift(`💥 @${b.rivalUser} contraataca e inflige ${eDmg} de daño.`);
+          }
+          if (b.playerHp <= 0) { concludeBattle('enemy'); return; }
+          b.turn = 'player';
+          renderCurrentTab();
+          if (eDmg > 0) {
+            const pSprite = document.getElementById('arena-player-sprite');
+            if (pSprite) { pSprite.classList.remove('hit-flash'); void pSprite.offsetWidth; pSprite.classList.add('hit-flash'); }
+            showDamagePopup('player', `-${eDmg}`, 'text-rose-400');
+          }
+        }, 650);
+      }
+    }
+
+    function concludeBattle(winner) {
+      const user = getCurrentUser();
+      const b = battleState;
+      if (!b || b.finished) return;
+      b.finished = true;
+      b.winner = winner;
+      const dragon = user.dragons.find(d => d.uid === b.dragonUid);
+
+      if (winner === 'player') {
+        user.balance = Number((user.balance + 1.0).toFixed(6));
+        if (dragon) {
+          dragon.level += 1;
+          dragon.atk = Math.round(dragon.atk * 1.05);
+          dragon.maxHp = Math.round(dragon.maxHp * 1.05);
+          dragon.currentHp = dragon.maxHp;
+        }
+        addNotification(user, '🏆 Victoria en la Arena (+1.00 USDT)', `Venciste a @${b.rivalUser}. Se ha acreditado +1.00 USDT a tu saldo.`, 'success');
+      } else {
+        user.balance = Math.max(0, Number((user.balance - 1.0).toFixed(6)));
+        if (dragon) {
+          dragon.currentHp = 0;
+          dragon.status = 'recovering';
+          dragon.readyAt = Date.now() + RECOVERY_DURATION_MS;
+        }
+        addNotification(user, '💀 Derrota en la Arena (-1.00 USDT)', `Perdiste contra @${b.rivalUser} (-1.00 USDT). Tu dragón estará 6 horas recuperándose en el laboratorio sin sumar USDT.`, 'error');
+      }
+
+      saveDB(DB);
+      if (window.FirebaseBridge) window.FirebaseBridge.syncUserToCloud(user);
+      updateHeaderUI();
+      renderCurrentTab();
+    }
+    window.concludeBattle = concludeBattle;
+
+    let depositMethod = 'trc20';
+    let depositStep = 1;
+    let pendingDepositAmount = 0;
+    let withdrawMethod = 'faucetpay';
+
+    function renderWalletView() {
+      const user = getCurrentUser();
+      const myRequests = DB.adminRequests.filter(r => r.username.toLowerCase() === user.username.toLowerCase());
+
+      return `
+        <div class="space-y-6">
+          <div class="glass-panel rounded-2xl p-5 border border-usdt/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white">${t('wallet_title')}</h2>
+              <p class="text-xs text-slate-400 mt-0.5">${t('wallet_sub')}</p>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-darkbg border border-usdt/50 text-right shrink-0">
+              <div class="text-[10px] uppercase text-slate-400">${t('available_lbl')}</div>
+              <div class="font-mono font-extrabold text-lg text-usdt">${user.balance.toFixed(4)} USDT</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-panel rounded-2xl p-6 border border-usdt/40">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-usdt/20 text-usdt flex items-center justify-center font-black text-lg">₮</div>
+                  <div>
+                    <h3 class="font-display text-lg font-bold text-white">${t('deposit_title')}</h3>
+                    <span class="text-xs text-usdt font-bold">${depositMethod === 'trc20' ? t('deposit_net_trc20') : t('deposit_net_fp')}</span>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-slate-800 text-[11px] font-mono text-slate-400">${t('step_lbl')} ${depositStep}/2</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 mb-4 bg-darkbg p-1 rounded-xl border border-slate-800">
+                <button type="button" onclick="depositMethod='trc20'; depositStep=1; renderCurrentTab();" class="py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${depositMethod === 'trc20' ? 'bg-usdt text-darkbg' : 'text-slate-400 hover:text-white'}">💎 ${t('method_trc20')}</button>
+                <button type="button" onclick="depositMethod='faucetpay'; depositStep=1; renderCurrentTab();" class="py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${depositMethod === 'faucetpay' ? 'bg-accent text-darkbg' : 'text-slate-400 hover:text-white'}">⚡ ${t('method_faucetpay')}</button>
+              </div>
+
+              ${depositStep === 1 ? `
+                <form onsubmit="proceedDepositStep2(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">${t('deposit_amount_lbl')}</label>
+                    <div class="relative">
+                      <input type="number" id="deposit-amount-input" step="0.01" min="0.25" required placeholder="0.25"
+                        class="w-full bg-darkbg border border-slate-700 focus:border-usdt rounded-xl px-4 py-3 text-white font-mono text-lg focus:outline-none" />
+                      <span class="absolute right-4 top-3.5 text-xs font-bold text-usdt">USDT</span>
+                    </div>
+                  </div>
+                  <div class="flex gap-2">
+                    ${[0.25, 1, 5, 25].map(val => `<button type="button" onclick="document.getElementById('deposit-amount-input').value=${val}" class="flex-1 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-mono text-slate-300 cursor-pointer">+${val}₮</button>`).join('')}
+                  </div>
+                  <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-usdt to-accent text-darkbg font-extrabold text-xs uppercase tracking-wider shadow-lg cursor-pointer">${t('continue_wallet')}</button>
+                </form>
+              ` : depositMethod === 'trc20' ? `
+                <form onsubmit="submitDepositProof(event)" class="space-y-4">
+                  <div class="p-4 rounded-xl bg-darkbg border border-usdt/50 space-y-2.5">
+                    <div class="flex justify-between text-xs">
+                      <span class="text-slate-400">${t('amount_transfer')}</span>
+                      <span class="font-mono font-bold text-usdt text-sm">${pendingDepositAmount.toFixed(2)} USDT (TRC20)</span>
+                    </div>
+                    <div>
+                      <span class="text-[11px] text-slate-400 block mb-1">${t('official_wallet_lbl')}</span>
+                      <div class="flex items-center gap-2 bg-slate-900 p-2.5 rounded-lg border border-slate-700">
+                        <code class="text-xs font-mono text-accent break-all flex-1 select-all">${OFFICIAL_WALLET}</code>
+                        <button type="button" onclick="copyValueToClipboard('${OFFICIAL_WALLET}')" class="px-3 py-1.5 rounded-lg bg-accent text-darkbg font-extrabold text-xs shrink-0 hover:opacity-90 cursor-pointer">${t('copy_btn')}</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">${t('txid_lbl')}</label>
+                    <input type="text" id="deposit-txid-input" required minlength="6" placeholder="${t('txid_placeholder')}" class="w-full bg-darkbg border border-slate-700 focus:border-accent rounded-xl px-4 py-3 text-white font-mono text-xs focus:outline-none" />
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="depositStep=1; renderCurrentTab();" class="px-4 py-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">${t('back_btn')}</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-usdt to-accent text-darkbg font-extrabold text-xs uppercase tracking-wider shadow-lg cursor-pointer">${t('submit_deposit')}</button>
+                  </div>
+                </form>
+              ` : `
+                <form onsubmit="submitDepositProof(event)" class="space-y-4">
+                  <div class="p-4 rounded-xl bg-darkbg border border-accent/50 space-y-2.5">
+                    <div class="flex justify-between text-xs">
+                      <span class="text-slate-400">${t('amount_transfer')}</span>
+                      <span class="font-mono font-bold text-accent text-sm">${pendingDepositAmount.toFixed(2)} USDT (FaucetPay)</span>
+                    </div>
+                    <div>
+                      <span class="text-[11px] text-slate-400 block mb-1">${t('faucetpay_email_lbl')}</span>
+                      <div class="flex items-center gap-2 bg-slate-900 p-2.5 rounded-lg border border-slate-700">
+                        <code class="text-xs font-mono text-gold break-all flex-1 select-all">${FAUCETPAY_EMAIL}</code>
+                        <button type="button" onclick="copyValueToClipboard('${FAUCETPAY_EMAIL}')" class="px-3 py-1.5 rounded-lg bg-accent text-darkbg font-extrabold text-xs shrink-0 hover:opacity-90 cursor-pointer">${t('copy_btn')}</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">${t('fp_user_deposit_lbl')}</label>
+                    <input type="text" id="deposit-fp-username-input" required minlength="2" placeholder="${t('fp_user_deposit_placeholder')}" class="w-full bg-darkbg border border-slate-700 focus:border-accent rounded-xl px-4 py-3 text-white font-mono text-xs focus:outline-none" />
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="depositStep=1; renderCurrentTab();" class="px-4 py-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">${t('back_btn')}</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-usdt to-accent text-darkbg font-extrabold text-xs uppercase tracking-wider shadow-lg cursor-pointer">${t('submit_deposit')}</button>
+                  </div>
+                </form>
+              `}
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 border border-slate-800">
+              <div class="flex items-center gap-2.5 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center font-black text-lg">💸</div>
+                <div>
+                  <h3 class="font-display text-lg font-bold text-white">${t('withdraw_title')}</h3>
+                  <span class="text-xs text-slate-400">${withdrawMethod === 'faucetpay' ? t('withdraw_fp_hint') : t('withdraw_trc20_hint')}</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 mb-4 bg-darkbg p-1 rounded-xl border border-slate-800">
+                <button type="button" onclick="withdrawMethod='faucetpay'; renderCurrentTab();" class="py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${withdrawMethod === 'faucetpay' ? 'bg-accent text-darkbg' : 'text-slate-400 hover:text-white'}">⚡ FaucetPay (0.25-3₮)</button>
+                <button type="button" onclick="withdrawMethod='trc20'; renderCurrentTab();" class="py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${withdrawMethod === 'trc20' ? 'bg-gold text-darkbg' : 'text-slate-400 hover:text-white'}">💎 TRC20 (Mín. 3₮)</button>
+              </div>
+
+              <form onsubmit="submitWithdrawRequest(event)" class="space-y-4">
+                ${withdrawMethod === 'faucetpay' ? `
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">${t('fp_user_withdraw_lbl')}</label>
+                    <input type="text" id="withdraw-fp-username-input" required minlength="2" placeholder="${t('fp_user_withdraw_placeholder')}" class="w-full bg-darkbg border border-slate-700 focus:border-accent rounded-xl px-4 py-3 text-white font-mono text-xs focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">${t('withdraw_amount_lbl')} (0.25 - 3.00 USDT)</label>
+                    <div class="relative">
+                      <input type="number" id="withdraw-amount-input" step="0.01" min="0.25" max="3.00" required placeholder="0.25" class="w-full bg-darkbg border border-slate-700 focus:border-accent rounded-xl px-4 py-3 text-white font-mono text-base focus:outline-none" />
+                      <button type="button" onclick="document.getElementById('withdraw-amount-input').value=${Math.min(3, user.balance).toFixed(2)}" class="absolute right-3 top-2.5 px-2.5 py-1 rounded bg-accent/20 text-accent text-xs font-bold cursor-pointer">${t('max_btn')}</button>
+                    </div>
+                  </div>
+                ` : `
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">${t('your_wallet_lbl')}</label>
+                    <input type="text" id="withdraw-wallet-input" required minlength="16" placeholder="T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb" class="w-full bg-darkbg border border-slate-700 focus:border-gold rounded-xl px-4 py-3 text-white font-mono text-xs focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">${t('withdraw_amount_lbl')} (Mín. 3.00 USDT)</label>
+                    <div class="relative">
+                      <input type="number" id="withdraw-amount-input" step="0.01" min="3.00" required placeholder="3.00" class="w-full bg-darkbg border border-slate-700 focus:border-gold rounded-xl px-4 py-3 text-white font-mono text-base focus:outline-none" />
+                      <button type="button" onclick="document.getElementById('withdraw-amount-input').value=${user.balance.toFixed(2)}" class="absolute right-3 top-2.5 px-2.5 py-1 rounded bg-gold/20 text-gold text-xs font-bold cursor-pointer">${t('max_btn')}</button>
+                    </div>
+                  </div>
+                `}
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-gold text-darkbg font-extrabold text-xs uppercase tracking-wider shadow-lg cursor-pointer">${t('submit_withdraw')}</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+            <h3 class="font-display text-base font-bold text-white mb-3">${t('tx_history_title')}</h3>
+            ${myRequests.length === 0 ? `<p class="text-xs text-slate-500">${t('no_tx_yet')}</p>` : `
+              <div class="space-y-2.5">
+                ${myRequests.map(req => `
+                  <div class="p-3.5 rounded-xl bg-darkbg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-xs uppercase ${req.type === 'deposit' ? 'text-usdt' : 'text-gold'}">${req.type === 'deposit' ? t('tx_deposit') : t('tx_withdraw')} • ${req.method === 'faucetpay' ? 'FaucetPay' : 'TRC20'}</span>
+                        <span class="font-mono font-bold text-sm text-white">${req.amount.toFixed(2)} USDT</span>
+                      </div>
+                      <div class="text-[11px] font-mono text-slate-400 mt-0.5 break-all">
+                        ${req.method === 'faucetpay' ? `FaucetPay User: ${req.faucetpayUsername}` : req.type === 'deposit' ? `TXID: ${req.txid}` : `Wallet: ${req.wallet}`}
+                      </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold self-start sm:self-center ${req.status === 'pending' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : req.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
+                      ${req.status === 'pending' ? t('status_pending') : req.status === 'approved' ? t('status_approved') : t('status_rejected')}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function proceedDepositStep2(e) {
+      e.preventDefault();
+      const val = parseFloat(document.getElementById('deposit-amount-input').value);
+      if (isNaN(val) || val < 0.25) { showToast("El depósito mínimo es de 0.25 USDT.", "error"); return; }
+      pendingDepositAmount = val;
+      depositStep = 2;
+      renderCurrentTab();
+    }
+
+    function copyValueToClipboard(value) {
+      const tempInput = document.createElement('input');
+      tempInput.value = value;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast("📋 Copiado al portapapeles", "success");
+    }
+
+    function submitDepositProof(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      let txid = null, faucetpayUsername = null, destination = OFFICIAL_WALLET, proofLabel = "";
+
+      if (depositMethod === 'trc20') {
+        txid = (document.getElementById('deposit-txid-input')?.value || '').trim();
+        if (!txid || txid.length < 6) { showToast("Ingresa un ID de transacción (TXID) válido.", "error"); return; }
+        proofLabel = `TXID: ${txid}`;
+      } else {
+        faucetpayUsername = (document.getElementById('deposit-fp-username-input')?.value || '').trim();
+        if (!faucetpayUsername || faucetpayUsername.length < 2) { showToast("Ingresa tu nombre de usuario de FaucetPay.", "error"); return; }
+        destination = FAUCETPAY_EMAIL;
+        proofLabel = `FaucetPay: ${faucetpayUsername}`;
+      }
+
+      const newReq = {
+        id: 'dep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'deposit', method: depositMethod, username: user.username,
+        amount: pendingDepositAmount, txid, faucetpayUsername, destination,
+        status: 'pending', createdAt: Date.now()
+      };
+
+      DB.adminRequests.unshift(newReq);
+      addNotification(user, '⏳ Depósito en Proceso', `Tu depósito de ${pendingDepositAmount.toFixed(2)} USDT (${proofLabel}) está siendo procesado.`, 'info');
+      depositStep = 1;
+      pendingDepositAmount = 0;
+      saveDB(DB);
+      if (window.FirebaseBridge) {
+        window.FirebaseBridge.publishRequestToCloud(newReq);
+        window.FirebaseBridge.syncUserToCloud(user);
+      }
+      updateHeaderUI();
+      showToast("⏳ Solicitud enviada. Está siendo procesada por el administrador.", "info");
+      renderCurrentTab();
+    }
+
+    function submitWithdrawRequest(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const amount = parseFloat(document.getElementById('withdraw-amount-input').value);
+      if (isNaN(amount) || amount <= 0) { showToast("Ingresa un monto válido.", "error"); return; }
+
+      if (withdrawMethod === 'faucetpay') {
+        if (amount < 0.25 || amount > 3.0) { showToast("El retiro por FaucetPay debe estar entre 0.25 USDT y 3.00 USDT.", "error"); return; }
+      } else {
+        if (amount < 3.0) { showToast("El retiro a wallet TRC20 es de mínimo 3.00 USDT.", "error"); return; }
+      }
+
+      if (amount > user.balance) { showToast("Saldo insuficiente para el retiro solicitado.", "error"); return; }
+
+      let wallet = null, faucetpayUsername = null, targetLabel = "";
+      if (withdrawMethod === 'faucetpay') {
+        faucetpayUsername = (document.getElementById('withdraw-fp-username-input')?.value || '').trim();
+        if (!faucetpayUsername || faucetpayUsername.length < 2) { showToast("Ingresa tu nombre de usuario de FaucetPay.", "error"); return; }
+        targetLabel = `FaucetPay: ${faucetpayUsername}`;
+      } else {
+        wallet = (document.getElementById('withdraw-wallet-input')?.value || '').trim();
+        if (!wallet || wallet.length < 16) { showToast("Ingresa una wallet USDT TRC20 válida.", "error"); return; }
+        targetLabel = `Wallet TRC20: ${wallet}`;
+      }
+
+      const newReq = {
+        id: 'wit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'withdraw', method: withdrawMethod, username: user.username,
+        amount, wallet, faucetpayUsername, txid: null, status: 'pending', createdAt: Date.now()
+      };
+
+      DB.adminRequests.unshift(newReq);
+      addNotification(user, '⏳ Solicitud de Retiro Enviada', `Has solicitado retirar ${amount.toFixed(2)} USDT (${targetLabel}).`, 'info');
+      saveDB(DB);
+      if (window.FirebaseBridge) {
+        window.FirebaseBridge.publishRequestToCloud(newReq);
+        window.FirebaseBridge.syncUserToCloud(user);
+      }
+      updateHeaderUI();
+      showToast("⏳ Solicitud de retiro enviada al administrador", "info");
+      renderCurrentTab();
+    }
+
+    function renderNotificationsView() {
+      const user = getCurrentUser();
+      return `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white">${t('notif_title')}</h2>
+              <p class="text-xs text-slate-400">${t('notif_sub')}</p>
+            </div>
+            ${user.notifications.length > 0 ? `<button onclick="clearMyNotifications()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">${t('clear_all')}</button>` : ''}
+          </div>
+
+          <div class="space-y-2.5">
+            ${user.notifications.length === 0 ? `<div class="glass-panel rounded-2xl p-8 text-center text-slate-500 text-sm">${t('no_notifs')}</div>` : user.notifications.map(n => `
+              <div class="glass-panel rounded-2xl p-4 border ${n.type === 'success' ? 'border-usdt/40' : n.type === 'error' ? 'border-rose-500/40' : 'border-slate-800'}">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-bold text-sm text-white">${n.title}</h4>
+                  <span class="text-[10px] font-mono text-slate-500">${new Date(n.time).toLocaleTimeString()}</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">${n.message}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function clearMyNotifications() {
+      const user = getCurrentUser();
+      user.notifications = [];
+      saveDB(DB);
+      if (window.FirebaseBridge) window.FirebaseBridge.syncUserToCloud(user);
+      updateHeaderUI();
+      renderCurrentTab();
+    }
+
+    function renderAdminView() {
+      const user = getCurrentUser();
+      if (!isUserAdmin(user)) {
+        return `<div class="p-8 text-center text-rose-400 font-bold">Acceso denegado. Solo @${ADMIN_USERNAME} puede acceder.</div>`;
+      }
+      const pendingCount = DB.adminRequests.filter(r => r.status === 'pending').length;
+
+      return `
+        <div class="space-y-6">
+          <div class="glass-panel neon-border-gold rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded bg-gold text-darkbg text-xs font-black uppercase">Super Admin</span>
+                <span class="font-mono text-xs text-gold font-bold">@${ADMIN_USERNAME}</span>
+              </div>
+              <h2 class="font-display text-2xl font-bold text-white mt-1.5">${t('admin_panel_title')}</h2>
+              <p class="text-xs text-slate-400 mt-0.5">${t('admin_panel_sub')} <strong class="text-gold">${pendingCount}</strong></p>
+            </div>
+            <button onclick="clearAdminNotifications()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-300 text-xs font-extrabold uppercase tracking-wider transition cursor-pointer shrink-0">${t('clear_admin_btn')}</button>
+          </div>
+
+          <div class="space-y-3">
+            ${DB.adminRequests.length === 0 ? `<div class="glass-panel rounded-2xl p-10 text-center border border-slate-800"><p class="text-slate-400 text-sm">${t('admin_empty')}</p></div>` : DB.adminRequests.map(req => {
+              const isDeposit = req.type === 'deposit';
+              const isPending = req.status === 'pending';
+              const isFaucetPay = req.method === 'faucetpay';
+              return `
+                <div class="glass-panel rounded-2xl p-5 border ${isPending ? 'border-gold/50' : 'border-slate-800'} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase ${isDeposit ? 'bg-usdt/20 text-usdt border border-usdt/40' : 'bg-amber-500/20 text-gold border border-gold/40'}">${isDeposit ? t('req_deposit') : t('req_withdraw')}</span>
+                      <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono font-bold text-accent">${isFaucetPay ? '⚡ FAUCETPAY' : '💎 TRC20'}</span>
+                      <span class="font-bold text-sm text-white">${t('user_lbl')} <span class="text-sky-400">@${req.username}</span></span>
+                      <span class="font-mono font-extrabold text-base text-white bg-darkbg px-2.5 py-0.5 rounded-lg border border-slate-700">${req.amount.toFixed(2)} USDT</span>
+                    </div>
+                    <div class="text-xs font-mono text-slate-300 break-all">
+                      ${isFaucetPay ? `FaucetPay Username: <span class="text-accent">${req.faucetpayUsername}</span>` : isDeposit ? `TXID: <span class="text-cyan-300">${req.txid}</span>` : `Wallet TRC20: <span class="text-amber-300">${req.wallet}</span>`}
+                    </div>
+                    <div class="text-[11px] text-slate-500">${new Date(req.createdAt).toLocaleString()}</div>
+                  </div>
+
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    ${isPending ? `
+                      <button onclick="handleAdminDecision('${req.id}', true)" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-usdt text-darkbg font-extrabold text-xs uppercase tracking-wider shadow-md hover:opacity-95 cursor-pointer">${t('accept_btn')}</button>
+                      <button onclick="handleAdminDecision('${req.id}', false)" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-md cursor-pointer">${t('reject_btn')}</button>
+                    ` : `<span class="px-3 py-1.5 rounded-xl text-xs font-bold ${req.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${req.status === 'approved' ? t('accepted_lbl') : t('rejected_lbl')}</span>`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAdminDecision(requestId, approved) {
+      const admin = getCurrentUser();
+      if (!isUserAdmin(admin)) return;
+      const req = DB.adminRequests.find(r => r.id === requestId);
+      if (!req || req.status !== 'pending') return;
+      const targetUser = ensureUserRecord(req.username);
+
+      if (req.type === 'deposit') {
+        if (approved) {
+          req.status = 'approved';
+          targetUser.balance = Number((targetUser.balance + req.amount).toFixed(6));
+          addNotification(targetUser, '✅ Depósito Aprobado', `Tu recarga de +${req.amount.toFixed(2)} USDT (${req.method === 'faucetpay' ? 'FaucetPay' : 'TRC20'}) ha sido aprobada y acreditada a tu saldo.`, 'success');
+          showToast(`✅ Depósito de @${req.username} aprobado (+${req.amount} USDT)`, "success");
+        } else {
+          req.status = 'rejected';
+          addNotification(targetUser, '❌ La transferencia falló', `Tu solicitud de depósito de ${req.amount.toFixed(2)} USDT fue rechazada o la transferencia falló.`, 'error');
+          showToast(`❌ Depósito de @${req.username} rechazado`, "error");
+        }
+      } else if (req.type === 'withdraw') {
+        if (approved) {
+          if (targetUser.balance < req.amount) { showToast(`El usuario @${req.username} ya no cuenta con saldo suficiente.`, "error"); return; }
+          req.status = 'approved';
+          targetUser.balance = Number((targetUser.balance - req.amount).toFixed(6));
+          const destText = req.method === 'faucetpay' ? `FaucetPay (${req.faucetpayUsername})` : `wallet ${req.wallet}`;
+          addNotification(targetUser, '💸 Retiro Exitoso', `Tu retiro de ${req.amount.toFixed(2)} USDT a ${destText} ha sido completado y descontado de tu saldo.`, 'success');
+          showToast(`✅ Retiro de @${req.username} aprobado (-${req.amount} USDT)`, "success");
+        } else {
+          req.status = 'rejected';
+          addNotification(targetUser, '❌ Retiro Rechazado', `Tu solicitud de retiro de ${req.amount.toFixed(2)} USDT fue rechazada. Tu saldo permanece intacto.`, 'error');
+          showToast(`❌ Retiro de @${req.username} rechazado`, "error");
+        }
+      }
+
+      saveDB(DB);
+      if (window.FirebaseBridge) {
+        window.FirebaseBridge.updateRequestStatusInCloud(req.id, req.type, req.status);
+        window.FirebaseBridge.syncUserToCloud(targetUser);
+      }
+      updateHeaderUI();
+      renderCurrentTab();
+    }
+
+    function clearAdminNotifications() {
+      const admin = getCurrentUser();
+      if (!isUserAdmin(admin)) return;
+      DB.adminRequests = [];
+      saveDB(DB);
+      if (window.FirebaseBridge) window.FirebaseBridge.clearAdminRequestsInCloud();
+      updateHeaderUI();
+      renderCurrentTab();
+      showToast("🗑️ Panel de notificaciones del administrador limpiado", "info");
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const borderCol = type === 'success' ? 'border-usdt text-emerald-200' : type === 'error' ? 'border-rose-500 text-rose-200' : 'border-accent text-cyan-100';
+      el.className = `pointer-events-auto glass-panel border ${borderCol} rounded-2xl px-4 py-3 text-xs font-semibold shadow-xl transition-all duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.removeAttribute('data-modal-type');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLanguageToStaticUI();
+      initTelegramIdentity();
+      startIntroCanvasAnimation();
+    });
+  </script>
+</body>
+</html>
